@@ -105,6 +105,30 @@ func (h *CardStatusHandler) GetDashboard(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
+
+func (h *CardStatusHandler) GetPulse(c *gin.Context) {
+	user, ok := middleware.UserFromContext(c)
+	if !ok {
+		respondUnauthenticated(c)
+		return
+	}
+
+	timezone, ok := h.userTimezone(c, user.ID)
+	if !ok {
+		return
+	}
+
+	language := middleware.LanguageFromContext(c)
+
+	response, err := h.cardStatusService.GetPulse(c.Request.Context(), user.ID, timezone, language)
+	if err != nil {
+		respondError(c, http.StatusInternalServerError, i18n.ErrFailedToBuildPulse)
+		return
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
 func (h *CardStatusHandler) GetPaymentCount(c *gin.Context) {
 	user, ok := middleware.UserFromContext(c)
 	if !ok {

@@ -73,6 +73,7 @@ func (r *Router) Setup() *gin.Engine {
 		authGroup.PATCH("/me/accept-terms", r.authHandler.AcceptTerms)
 		authGroup.GET("/me/feedback", r.feedbackHandler.ListByUser)
 		authGroup.GET("/me/payment-count", r.cardStatusHandler.GetPaymentCount)
+		authGroup.GET("/me/pulse", r.cardStatusHandler.GetPulse)
 		authGroup.DELETE("/me", r.authHandler.DeleteAccount)
 
 		authGroup.GET("/owners", r.ownerHandler.List)

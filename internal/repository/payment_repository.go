@@ -67,6 +67,60 @@ func (r *PaymentRepository) CountByUserID(ctx context.Context, userID uuid.UUID)
 	return count, nil
 }
 
+func (r *PaymentRepository) ListByUserID(ctx context.Context, userID uuid.UUID) ([]PaymentWithCardRecord, error) {
+	const query = `
+		SELECT
+			cp.id,
+			cp.card_id,
+			cp.cycle_end,
+			cp.paid_at,
+			cp.notes,
+			c.billing_cycle_day,
+			c.payment_due_day,
+			c.name,
+			c.last_four_digits,
+			c.is_active,
+			c.owner_id
+		FROM card_payments cp
+		INNER JOIN cards c ON c.id = cp.card_id
+		WHERE c.user_id = $1
+		ORDER BY cp.cycle_end DESC, cp.paid_at DESC
+	`
+
+	rows, err := r.pool.Query(ctx, query, userID)
+	if err != nil {
+		return nil, fmt.Errorf("list payments by user: %w", err)
+	}
+	defer rows.Close()
+
+	payments := make([]PaymentWithCardRecord, 0)
+	for rows.Next() {
+		var payment PaymentWithCardRecord
+		if err := rows.Scan(
+			&payment.ID,
+			&payment.CardID,
+			&payment.CycleEnd,
+			&payment.PaidAt,
+			&payment.Notes,
+			&payment.BillingCycleDay,
+			&payment.PaymentDueDay,
+			&payment.CardName,
+			&payment.LastFourDigits,
+			&payment.IsActive,
+			&payment.OwnerID,
+		); err != nil {
+			return nil, fmt.Errorf("scan payment with card: %w", err)
+		}
+		payments = append(payments, payment)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("iterate payments by user: %w", err)
+	}
+
+	return payments, nil
+}
+
 func (r *PaymentRepository) ListByCardID(ctx context.Context, cardID uuid.UUID) ([]PaymentRecord, error) {
 	const query = `
 		SELECT id, card_id, cycle_end, paid_at, notes
@@ -128,6 +182,20 @@ type PaymentRecord struct {
 	CycleEnd time.Time
 	PaidAt   time.Time
 	Notes    *string
+}
+
+type PaymentWithCardRecord struct {
+	ID              uuid.UUID
+	CardID          uuid.UUID
+	CycleEnd        time.Time
+	PaidAt          time.Time
+	Notes           *string
+	BillingCycleDay int
+	PaymentDueDay   int
+	CardName        string
+	LastFourDigits  string
+	IsActive        bool
+	OwnerID         uuid.UUID
 }
 
 func truncateDate(t time.Time) time.Time {

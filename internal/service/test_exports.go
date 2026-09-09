@@ -32,3 +32,19 @@ func BuildBestForPurchaseWhy(
 func TruncateToDateInLoc(t time.Time, loc *time.Location) time.Time {
 	return truncateToDateInLoc(t, loc)
 }
+
+type PulseInput = pulseInput
+type PulsePaymentEvent = pulsePaymentEvent
+
+func BuildPulseForTest(input PulseInput) *domain.PulseResponse {
+	return BuildPulse(input)
+}
+
+func ComputePaymentStreaksForTest(onTimeNewestFirst []bool) (int, int) {
+	return computePaymentStreaks(onTimeNewestFirst)
+}
+
+func ComputePulseScoreForTest(stats domain.PulseStats, dashboard []domain.DashboardItem) int {
+	return computePulseScore(stats, dashboard)
+}
+

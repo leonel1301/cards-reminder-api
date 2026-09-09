@@ -184,6 +184,54 @@ func (s *CardStatusService) GetCurrentCycle(ctx context.Context, userID, cardID 
 	}, nil
 }
 
+
+func (s *CardStatusService) GetPulse(ctx context.Context, userID uuid.UUID, timezone, language string) (*domain.PulseResponse, error) {
+	cards, err := s.cardRepo.ListByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	ownersByID, err := s.loadOwnersByID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	records, err := s.paymentRepo.ListByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	loc := ResolveLocation(timezone)
+	now := s.now()
+
+	activeCards := make([]domain.Card, 0)
+	dashboardItems := make([]domain.DashboardItem, 0)
+	for _, card := range cards {
+		if !card.IsActive {
+			continue
+		}
+		activeCards = append(activeCards, card)
+		statusInfo, _, err := s.buildStatusForCard(ctx, card, now, loc)
+		if err != nil {
+			return nil, err
+		}
+		dashboardItems = append(dashboardItems, domain.DashboardItem{
+			Card:   card,
+			Status: statusInfo,
+		})
+	}
+
+	return BuildPulse(pulseInput{
+		Payments:       paymentEventsFromRecords(records, loc),
+		ActiveCards:    activeCards,
+		OwnersByID:     ownersByID,
+		DashboardItems: dashboardItems,
+		Now:            now,
+		Loc:            loc,
+		Language:       language,
+	}), nil
+}
+
 func (s *CardStatusService) GetPaymentCount(ctx context.Context, userID uuid.UUID) (*domain.PaymentCountResponse, error) {
 	count, err := s.paymentRepo.CountByUserID(ctx, userID)
 	if err != nil {

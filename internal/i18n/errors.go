@@ -35,6 +35,7 @@ const (
 	ErrContractAnalyzeLimitReached      ErrorKey = "contract_analyze_limit_reached"
 	ErrFailedToGetContractUsage         ErrorKey = "failed_to_get_contract_usage"
 	ErrFailedToGetPaymentCount          ErrorKey = "failed_to_get_payment_count"
+	ErrFailedToBuildPulse               ErrorKey = "failed_to_build_pulse"
 	ErrFailedToListLessons              ErrorKey = "failed_to_list_lessons"
 	ErrFailedToMarkLesson               ErrorKey = "failed_to_mark_lesson"
 	ErrFailedToUnmarkLesson             ErrorKey = "failed_to_unmark_lesson"
@@ -163,6 +164,10 @@ func Error(lang string, key ErrorKey) string {
 		ErrFailedToGetPaymentCount: {
 			"en": "failed to get payment count",
 			"es": "no se pudo obtener el conteo de pagos",
+		},
+		ErrFailedToBuildPulse: {
+			"en": "failed to build pulse",
+			"es": "no se pudo construir el Pulse",
 		},
 		ErrFailedToListLessons: {
 			"en": "failed to list completed lessons",
