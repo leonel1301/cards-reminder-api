@@ -17,6 +17,31 @@ const (
 	ReminderKindOptimalDay ReminderKind = "optimal_day"
 )
 
+// Custom sounds must match filenames bundled in the iOS app (Resources/Sounds/*.caf).
+const (
+	SoundOverdue  = "waloop_overdue.caf"
+	SoundUrgent   = "waloop_urgent.caf"
+	SoundDueSoon  = "waloop_due_soon.caf"
+	SoundOptimal  = "waloop_optimal.caf"
+	SoundPaid     = "waloop_paid.caf"
+	SoundBrand    = "waloop_brand.caf"
+)
+
+func SoundForKind(kind ReminderKind) string {
+	switch kind {
+	case ReminderKindOverdue:
+		return SoundOverdue
+	case ReminderKindUrgent:
+		return SoundUrgent
+	case ReminderKindDueSoon:
+		return SoundDueSoon
+	case ReminderKindOptimalDay:
+		return SoundOptimal
+	default:
+		return SoundBrand
+	}
+}
+
 type CardReminder struct {
 	Card   domain.Card
 	Status domain.CardStatusInfo
@@ -26,18 +51,21 @@ type CardReminder struct {
 func BuildReminderNotification(kind ReminderKind, cards []CardReminder, language string) domain.PushNotification {
 	lang := i18n.NormalizeLanguage(language)
 
+	var notification domain.PushNotification
 	switch kind {
 	case ReminderKindOverdue:
-		return buildOverdue(lang, cards)
+		notification = buildOverdue(lang, cards)
 	case ReminderKindUrgent:
-		return buildUrgent(lang, cards)
+		notification = buildUrgent(lang, cards)
 	case ReminderKindDueSoon:
-		return buildDueSoon(lang, cards)
+		notification = buildDueSoon(lang, cards)
 	case ReminderKindOptimalDay:
-		return buildOptimalDay(lang, cards)
+		notification = buildOptimalDay(lang, cards)
 	default:
-		return domain.PushNotification{Title: "Cards Reminder", Body: ""}
+		notification = domain.PushNotification{Title: "Cards Reminder", Body: ""}
 	}
+	notification.Sound = SoundForKind(kind)
+	return notification
 }
 
 func buildOverdue(lang string, cards []CardReminder) domain.PushNotification {

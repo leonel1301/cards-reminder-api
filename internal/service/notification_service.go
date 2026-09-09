@@ -99,6 +99,11 @@ func buildMessage(token string, notification domain.PushNotification) *messaging
 		data = map[string]string{}
 	}
 
+	sound := notification.Sound
+	if sound == "" {
+		sound = "default"
+	}
+
 	return &messaging.Message{
 		Token: token,
 		Notification: &messaging.Notification{
@@ -113,7 +118,7 @@ func buildMessage(token string, notification domain.PushNotification) *messaging
 						Title: notification.Title,
 						Body:  notification.Body,
 					},
-					Sound: "default",
+					Sound: sound,
 				},
 			},
 		},

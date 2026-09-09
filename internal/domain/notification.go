@@ -3,6 +3,7 @@ package domain
 type PushNotification struct {
 	Title string
 	Body  string
+	Sound string
 	Data  map[string]string
 }
 
