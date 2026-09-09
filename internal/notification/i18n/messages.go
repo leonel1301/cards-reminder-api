@@ -27,6 +27,30 @@ const (
 	SoundBrand    = "waloop_brand.caf"
 )
 
+// Notification categories must match UNNotificationCategory identifiers on iOS.
+const (
+	CategoryOverdue    = "waloop_overdue"
+	CategoryUrgent     = "waloop_urgent"
+	CategoryDueSoon    = "waloop_due_soon"
+	CategoryOptimalDay = "waloop_optimal_day"
+	CategoryBrand      = "waloop_brand"
+)
+
+func CategoryForKind(kind ReminderKind) string {
+	switch kind {
+	case ReminderKindOverdue:
+		return CategoryOverdue
+	case ReminderKindUrgent:
+		return CategoryUrgent
+	case ReminderKindDueSoon:
+		return CategoryDueSoon
+	case ReminderKindOptimalDay:
+		return CategoryOptimalDay
+	default:
+		return CategoryBrand
+	}
+}
+
 func SoundForKind(kind ReminderKind) string {
 	switch kind {
 	case ReminderKindOverdue:
@@ -65,6 +89,7 @@ func BuildReminderNotification(kind ReminderKind, cards []CardReminder, language
 		notification = domain.PushNotification{Title: "Cards Reminder", Body: ""}
 	}
 	notification.Sound = SoundForKind(kind)
+	notification.Category = CategoryForKind(kind)
 	return notification
 }
 

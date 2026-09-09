@@ -1,10 +1,11 @@
 package domain
 
 type PushNotification struct {
-	Title string
-	Body  string
-	Sound string
-	Data  map[string]string
+	Title    string
+	Body     string
+	Sound    string
+	Category string
+	Data     map[string]string
 }
 
 type PushSendResult struct {

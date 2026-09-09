@@ -26,3 +26,16 @@ func TestBuildReminderNotification_setsSound(t *testing.T) {
 		t.Fatalf("sound: got %q want %q", n.Sound, notifi18n.SoundOptimal)
 	}
 }
+
+func TestCategoryForKind(t *testing.T) {
+	if got := notifi18n.CategoryForKind(notifi18n.ReminderKindUrgent); got != notifi18n.CategoryUrgent {
+		t.Fatalf("got %q want %q", got, notifi18n.CategoryUrgent)
+	}
+}
+
+func TestBuildReminderNotification_setsCategory(t *testing.T) {
+	n := notifi18n.BuildReminderNotification(notifi18n.ReminderKindOverdue, nil, "en")
+	if n.Category != notifi18n.CategoryOverdue {
+		t.Fatalf("category: got %q want %q", n.Category, notifi18n.CategoryOverdue)
+	}
+}

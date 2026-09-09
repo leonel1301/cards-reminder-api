@@ -54,9 +54,11 @@ func (h *NotificationHandler) SendTest(c *gin.Context) {
 	result, err := h.notificationService.SendToUser(c.Request.Context(), user.ID, domain.PushNotification{
 		Title: title,
 		Body:  body,
-		Sound: "waloop_brand.caf",
+		Sound:    "waloop_brand.caf",
+		Category: "waloop_brand",
 		Data: map[string]string{
 			"type": "test",
+			"kind": "brand",
 		},
 	})
 	if err != nil {

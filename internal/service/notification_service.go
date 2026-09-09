@@ -104,6 +104,18 @@ func buildMessage(token string, notification domain.PushNotification) *messaging
 		sound = "default"
 	}
 
+	aps := &messaging.Aps{
+		Alert: &messaging.ApsAlert{
+			Title: notification.Title,
+			Body:  notification.Body,
+		},
+		Sound:          sound,
+		MutableContent: true,
+	}
+	if notification.Category != "" {
+		aps.Category = notification.Category
+	}
+
 	return &messaging.Message{
 		Token: token,
 		Notification: &messaging.Notification{
@@ -113,13 +125,7 @@ func buildMessage(token string, notification domain.PushNotification) *messaging
 		Data: data,
 		APNS: &messaging.APNSConfig{
 			Payload: &messaging.APNSPayload{
-				Aps: &messaging.Aps{
-					Alert: &messaging.ApsAlert{
-						Title: notification.Title,
-						Body:  notification.Body,
-					},
-					Sound: sound,
-				},
+				Aps: aps,
 			},
 		},
 	}
