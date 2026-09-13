@@ -6,13 +6,32 @@ import (
 	"strings"
 )
 
-// NormalizeLanguage maps a language tag to "en" or "es". Empty or unsupported values default to "es".
+const DefaultLanguage = "es"
+
+// SupportedLanguages is the set of primary language subtags the API can serve.
+var SupportedLanguages = map[string]struct{}{
+	"en": {},
+	"es": {},
+	"fr": {},
+	"de": {},
+	"it": {},
+	"pl": {},
+	"pt": {},
+	"ru": {},
+	"tr": {},
+	"uk": {},
+	"zh": {},
+	"ja": {},
+}
+
+// NormalizeLanguage maps a language tag to a supported primary subtag.
+// Empty or unsupported values default to Spanish.
 func NormalizeLanguage(language string) string {
 	tag := NormalizeLanguageTag(language)
-	if tag == "en" {
-		return "en"
+	if _, ok := SupportedLanguages[tag]; ok {
+		return tag
 	}
-	return "es"
+	return DefaultLanguage
 }
 
 // NormalizeLanguageTag extracts the primary language subtag, or "" if input is empty.
@@ -21,17 +40,17 @@ func NormalizeLanguageTag(language string) string {
 	if language == "" {
 		return ""
 	}
-	if idx := strings.Index(language, "-"); idx > 0 {
+	if idx := strings.IndexAny(language, "-_"); idx > 0 {
 		language = language[:idx]
 	}
 	return language
 }
 
-// ParseAcceptLanguage parses an Accept-Language header and returns "en" or "es".
+// ParseAcceptLanguage parses an Accept-Language header and returns a supported language.
 func ParseAcceptLanguage(header string) string {
 	header = strings.TrimSpace(header)
 	if header == "" {
-		return "es"
+		return DefaultLanguage
 	}
 
 	type candidate struct {
@@ -39,7 +58,7 @@ func ParseAcceptLanguage(header string) string {
 		q    float64
 	}
 
-	candidates := make([]candidate, 0, 2)
+	candidates := make([]candidate, 0, 4)
 	for _, part := range strings.Split(header, ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {
@@ -48,7 +67,7 @@ func ParseAcceptLanguage(header string) string {
 
 		segments := strings.Split(part, ";")
 		tag := NormalizeLanguageTag(segments[0])
-		if tag != "en" && tag != "es" {
+		if _, ok := SupportedLanguages[tag]; !ok {
 			continue
 		}
 
@@ -67,7 +86,7 @@ func ParseAcceptLanguage(header string) string {
 	}
 
 	if len(candidates) == 0 {
-		return "es"
+		return DefaultLanguage
 	}
 
 	sort.Slice(candidates, func(i, j int) bool {
@@ -75,4 +94,19 @@ func ParseAcceptLanguage(header string) string {
 	})
 
 	return candidates[0].lang
+}
+
+// Lookup returns the string for lang, falling back to Spanish then English.
+func Lookup(byLang map[string]string, lang string) string {
+	lang = NormalizeLanguage(lang)
+	if msg, ok := byLang[lang]; ok {
+		return msg
+	}
+	if msg, ok := byLang[DefaultLanguage]; ok {
+		return msg
+	}
+	if msg, ok := byLang["en"]; ok {
+		return msg
+	}
+	return ""
 }

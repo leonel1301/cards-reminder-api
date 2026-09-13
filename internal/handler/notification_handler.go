@@ -44,16 +44,12 @@ func (h *NotificationHandler) SendTest(c *gin.Context) {
 
 	body := req.Body
 	if body == "" {
-		if middleware.LanguageFromContext(c) == "en" {
-			body = "Test notification"
-		} else {
-			body = "Notificación de prueba"
-		}
+		body = i18n.TestNotificationBody(middleware.LanguageFromContext(c))
 	}
 
 	result, err := h.notificationService.SendToUser(c.Request.Context(), user.ID, domain.PushNotification{
-		Title: title,
-		Body:  body,
+		Title:    title,
+		Body:     body,
 		Sound:    "waloop_brand.caf",
 		Category: "waloop_brand",
 		Data: map[string]string{

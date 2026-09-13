@@ -17,8 +17,14 @@ func TestParseAcceptLanguage(t *testing.T) {
 		{"en-US", "en"},
 		{"en-US,en;q=0.9,es;q=0.8", "en"},
 		{"es-AR,en;q=0.8", "es"},
-		{"fr,de", "es"},
-		{"fr,en;q=0.5,es;q=0.4", "en"},
+		{"fr,de", "fr"},
+		{"fr,en;q=0.5,es;q=0.4", "fr"},
+		{"de-DE", "de"},
+		{"zh-Hans,zh;q=0.9", "zh"},
+		{"ja-JP,en;q=0.8", "ja"},
+		{"pt-BR", "pt"},
+		{"uk-UA", "uk"},
+		{"xx,yy", "es"},
 	}
 
 	for _, tt := range tests {
@@ -55,6 +61,21 @@ func TestContractAnalyzeLimitMessages(t *testing.T) {
 	}
 }
 
+func TestErrorMessagesNewLanguages(t *testing.T) {
+	if got := i18n.Error("fr", i18n.ErrCardNotFound); got != "carte introuvable" {
+		t.Errorf("fr = %q", got)
+	}
+	if got := i18n.Error("ja", i18n.ErrCardNotFound); got != "カードが見つかりません" {
+		t.Errorf("ja = %q", got)
+	}
+	if got := i18n.Error("zh-Hans", i18n.ErrFailedToBuildPulse); got != "无法生成 Pulse" {
+		t.Errorf("zh = %q", got)
+	}
+	if got := i18n.TestNotificationBody("de"); got != "Testbenachrichtigung" {
+		t.Errorf("de test body = %q", got)
+	}
+}
+
 func TestNormalizeLanguage(t *testing.T) {
 	tests := []struct {
 		input string
@@ -64,7 +85,12 @@ func TestNormalizeLanguage(t *testing.T) {
 		{"EN", "en"},
 		{"en-US", "en"},
 		{"es-AR", "es"},
-		{"fr", "es"},
+		{"fr", "fr"},
+		{"de-DE", "de"},
+		{"zh-Hans", "zh"},
+		{"ja", "ja"},
+		{"pt-BR", "pt"},
+		{"xx", "es"},
 	}
 
 	for _, tt := range tests {

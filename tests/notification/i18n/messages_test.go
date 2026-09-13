@@ -92,6 +92,31 @@ func TestBuildReminderNotification_dueSoonEnglish(t *testing.T) {
 	}
 }
 
+func TestBuildReminderNotification_frenchAndJapanese(t *testing.T) {
+	card := domain.Card{
+		ID:             uuid.New(),
+		Name:           "Visa",
+		LastFourDigits: "4532",
+	}
+
+	french := ni18n.BuildReminderNotification(ni18n.ReminderKindUrgent, []ni18n.CardReminder{
+		{Card: card, Status: domain.CardStatusInfo{DaysUntilPayment: 0}},
+	}, "fr")
+	if french.Title != "Paiement urgent" {
+		t.Fatalf("unexpected fr title: %s", french.Title)
+	}
+	if french.Body != "Visa •••• 4532 arrive à échéance aujourd'hui." {
+		t.Fatalf("unexpected fr body: %s", french.Body)
+	}
+
+	japanese := ni18n.BuildReminderNotification(ni18n.ReminderKindDueSoon, []ni18n.CardReminder{
+		{Card: card, Status: domain.CardStatusInfo{DaysUntilPayment: 5}},
+	}, "ja")
+	if japanese.Title != "近日の支払い" {
+		t.Fatalf("unexpected ja title: %s", japanese.Title)
+	}
+}
+
 func TestBuildReminderNotification_includesOwnerName(t *testing.T) {
 	ownerID := uuid.New()
 	card := domain.Card{

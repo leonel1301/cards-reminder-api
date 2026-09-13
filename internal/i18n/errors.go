@@ -5,241 +5,674 @@ import "fmt"
 type ErrorKey string
 
 const (
-	ErrUnauthenticated                  ErrorKey = "unauthenticated"
-	ErrMissingAuthorizationHeader       ErrorKey = "missing_authorization_header"
-	ErrInvalidToken                     ErrorKey = "invalid_token"
-	ErrFailedToResolveUser              ErrorKey = "failed_to_resolve_user"
-	ErrInvalidCardID                    ErrorKey = "invalid_card_id"
-	ErrInvalidOwnerID                   ErrorKey = "invalid_owner_id"
-	ErrCardNotFound                     ErrorKey = "card_not_found"
-	ErrOwnerNotFound                    ErrorKey = "owner_not_found"
-	ErrDeviceTokenNotFound              ErrorKey = "device_token_not_found"
-	ErrInternalServerError              ErrorKey = "internal_server_error"
-	ErrFailedToListCards                ErrorKey = "failed_to_list_cards"
-	ErrFailedToListOwners               ErrorKey = "failed_to_list_owners"
-	ErrFailedToResolveTimezone          ErrorKey = "failed_to_resolve_timezone"
-	ErrFailedToBuildDashboard           ErrorKey = "failed_to_build_dashboard"
-	ErrOwnerHasAssignedCards            ErrorKey = "owner_has_assigned_cards"
-	ErrNoDeviceTokensRegistered         ErrorKey = "no_device_tokens_registered"
-	ErrFailedToSendNotification         ErrorKey = "failed_to_send_notification"
-	ErrUserNotFound                     ErrorKey = "user_not_found"
-	ErrFailedToDeleteAccount            ErrorKey = "failed_to_delete_account"
-	ErrFailedToAcceptTerms              ErrorKey = "failed_to_accept_terms"
-	ErrInvalidFeedbackID                ErrorKey = "invalid_feedback_id"
-	ErrFeedbackNotFound                 ErrorKey = "feedback_not_found"
-	ErrFailedToListFeedback             ErrorKey = "failed_to_list_feedback"
-	ErrInvalidFeedbackAdminToken        ErrorKey = "invalid_feedback_admin_token"
-	ErrContractFileRequired             ErrorKey = "contract_file_required"
-	ErrContractAnalyzeFailed            ErrorKey = "contract_analyze_failed"
-	ErrContractAIUnavailable            ErrorKey = "contract_ai_unavailable"
-	ErrContractAnalyzeLimitReached      ErrorKey = "contract_analyze_limit_reached"
-	ErrFailedToGetContractUsage         ErrorKey = "failed_to_get_contract_usage"
-	ErrFailedToGetPaymentCount          ErrorKey = "failed_to_get_payment_count"
-	ErrFailedToBuildPulse               ErrorKey = "failed_to_build_pulse"
-	ErrFailedToListLessons              ErrorKey = "failed_to_list_lessons"
-	ErrFailedToMarkLesson               ErrorKey = "failed_to_mark_lesson"
-	ErrFailedToUnmarkLesson             ErrorKey = "failed_to_unmark_lesson"
+	ErrUnauthenticated             ErrorKey = "unauthenticated"
+	ErrMissingAuthorizationHeader  ErrorKey = "missing_authorization_header"
+	ErrInvalidToken                ErrorKey = "invalid_token"
+	ErrFailedToResolveUser         ErrorKey = "failed_to_resolve_user"
+	ErrInvalidCardID               ErrorKey = "invalid_card_id"
+	ErrInvalidOwnerID              ErrorKey = "invalid_owner_id"
+	ErrCardNotFound                ErrorKey = "card_not_found"
+	ErrOwnerNotFound               ErrorKey = "owner_not_found"
+	ErrDeviceTokenNotFound         ErrorKey = "device_token_not_found"
+	ErrInternalServerError         ErrorKey = "internal_server_error"
+	ErrFailedToListCards           ErrorKey = "failed_to_list_cards"
+	ErrFailedToListOwners          ErrorKey = "failed_to_list_owners"
+	ErrFailedToResolveTimezone     ErrorKey = "failed_to_resolve_timezone"
+	ErrFailedToBuildDashboard      ErrorKey = "failed_to_build_dashboard"
+	ErrOwnerHasAssignedCards       ErrorKey = "owner_has_assigned_cards"
+	ErrNoDeviceTokensRegistered    ErrorKey = "no_device_tokens_registered"
+	ErrFailedToSendNotification    ErrorKey = "failed_to_send_notification"
+	ErrUserNotFound                ErrorKey = "user_not_found"
+	ErrFailedToDeleteAccount       ErrorKey = "failed_to_delete_account"
+	ErrFailedToAcceptTerms         ErrorKey = "failed_to_accept_terms"
+	ErrInvalidFeedbackID           ErrorKey = "invalid_feedback_id"
+	ErrFeedbackNotFound            ErrorKey = "feedback_not_found"
+	ErrFailedToListFeedback        ErrorKey = "failed_to_list_feedback"
+	ErrInvalidFeedbackAdminToken   ErrorKey = "invalid_feedback_admin_token"
+	ErrContractFileRequired        ErrorKey = "contract_file_required"
+	ErrContractAnalyzeFailed       ErrorKey = "contract_analyze_failed"
+	ErrContractAIUnavailable       ErrorKey = "contract_ai_unavailable"
+	ErrContractAnalyzeLimitReached ErrorKey = "contract_analyze_limit_reached"
+	ErrFailedToGetContractUsage    ErrorKey = "failed_to_get_contract_usage"
+	ErrFailedToGetPaymentCount     ErrorKey = "failed_to_get_payment_count"
+	ErrFailedToBuildPulse          ErrorKey = "failed_to_build_pulse"
+	ErrFailedToListLessons         ErrorKey = "failed_to_list_lessons"
+	ErrFailedToMarkLesson          ErrorKey = "failed_to_mark_lesson"
+	ErrFailedToUnmarkLesson        ErrorKey = "failed_to_unmark_lesson"
 )
 
 func Error(lang string, key ErrorKey) string {
-	lang = NormalizeLanguage(lang)
-
-	messages := map[ErrorKey]map[string]string{
-		ErrUnauthenticated: {
-			"en": "unauthenticated",
-			"es": "no autenticado",
-		},
-		ErrMissingAuthorizationHeader: {
-			"en": "missing or invalid authorization header",
-			"es": "encabezado de autorización ausente o inválido",
-		},
-		ErrInvalidToken: {
-			"en": "invalid or expired token",
-			"es": "token inválido o expirado",
-		},
-		ErrFailedToResolveUser: {
-			"en": "failed to resolve user",
-			"es": "no se pudo resolver el usuario",
-		},
-		ErrInvalidCardID: {
-			"en": "invalid card id",
-			"es": "id de tarjeta inválido",
-		},
-		ErrInvalidOwnerID: {
-			"en": "invalid owner id",
-			"es": "id de titular inválido",
-		},
-		ErrCardNotFound: {
-			"en": "card not found",
-			"es": "tarjeta no encontrada",
-		},
-		ErrOwnerNotFound: {
-			"en": "owner not found",
-			"es": "titular no encontrado",
-		},
-		ErrDeviceTokenNotFound: {
-			"en": "device token not found",
-			"es": "token de dispositivo no encontrado",
-		},
-		ErrInternalServerError: {
-			"en": "internal server error",
-			"es": "error interno del servidor",
-		},
-		ErrFailedToListCards: {
-			"en": "failed to list cards",
-			"es": "no se pudieron listar las tarjetas",
-		},
-		ErrFailedToListOwners: {
-			"en": "failed to list owners",
-			"es": "no se pudieron listar los titulares",
-		},
-		ErrFailedToResolveTimezone: {
-			"en": "failed to resolve timezone",
-			"es": "no se pudo resolver la zona horaria",
-		},
-		ErrFailedToBuildDashboard: {
-			"en": "failed to build dashboard",
-			"es": "no se pudo generar el resumen",
-		},
-		ErrOwnerHasAssignedCards: {
-			"en": "owner has assigned cards",
-			"es": "el titular tiene tarjetas asignadas",
-		},
-		ErrNoDeviceTokensRegistered: {
-			"en": "no device tokens registered",
-			"es": "no hay tokens de dispositivo registrados",
-		},
-		ErrFailedToSendNotification: {
-			"en": "failed to send notification",
-			"es": "no se pudo enviar la notificación",
-		},
-		ErrUserNotFound: {
-			"en": "user not found",
-			"es": "usuario no encontrado",
-		},
-		ErrFailedToDeleteAccount: {
-			"en": "failed to delete account",
-			"es": "no se pudo eliminar la cuenta",
-		},
-		ErrFailedToAcceptTerms: {
-			"en": "failed to accept terms",
-			"es": "no se pudo registrar la aceptación de términos",
-		},
-		ErrInvalidFeedbackID: {
-			"en": "invalid feedback id",
-			"es": "id de feedback inválido",
-		},
-		ErrFeedbackNotFound: {
-			"en": "feedback not found",
-			"es": "feedback no encontrado",
-		},
-		ErrFailedToListFeedback: {
-			"en": "failed to list feedback",
-			"es": "no se pudo listar el feedback",
-		},
-		ErrInvalidFeedbackAdminToken: {
-			"en": "invalid or missing feedback admin token",
-			"es": "token de administración de feedback inválido o ausente",
-		},
-		ErrContractFileRequired: {
-			"en": "a PDF or image file is required",
-			"es": "se requiere un archivo PDF o imagen",
-		},
-		ErrContractAnalyzeFailed: {
-			"en": "failed to analyze the contract",
-			"es": "no se pudo analizar el contrato",
-		},
-		ErrContractAIUnavailable: {
-			"en": "contract analysis is temporarily unavailable",
-			"es": "el análisis de contratos no está disponible por ahora",
-		},
-		ErrContractAnalyzeLimitReached: {
-			"en": "beta limit reached: you can analyze up to 5 contracts",
-			"es": "límite beta alcanzado: puedes analizar hasta 5 contratos",
-		},
-		ErrFailedToGetContractUsage: {
-			"en": "failed to get contract analysis usage",
-			"es": "no se pudo obtener el uso de análisis de contratos",
-		},
-		ErrFailedToGetPaymentCount: {
-			"en": "failed to get payment count",
-			"es": "no se pudo obtener el conteo de pagos",
-		},
-		ErrFailedToBuildPulse: {
-			"en": "failed to build pulse",
-			"es": "no se pudo construir el Pulse",
-		},
-		ErrFailedToListLessons: {
-			"en": "failed to list completed lessons",
-			"es": "no se pudieron listar las lecciones completadas",
-		},
-		ErrFailedToMarkLesson: {
-			"en": "failed to mark lesson as completed",
-			"es": "no se pudo marcar la lección como completada",
-		},
-		ErrFailedToUnmarkLesson: {
-			"en": "failed to unmark lesson",
-			"es": "no se pudo desmarcar la lección",
-		},
-	}
-
-	if byLang, ok := messages[key]; ok {
-		if message, ok := byLang[lang]; ok {
+	if byLang, ok := errorMessages[key]; ok {
+		if message := Lookup(byLang, lang); message != "" {
 			return message
 		}
 	}
-
 	return string(key)
 }
 
 func ValidationErrorMessage(lang string, field, message string) string {
-	lang = NormalizeLanguage(lang)
-
 	translated := validationMessage(lang, message)
 	return fmt.Sprintf("%s %s", field, translated)
 }
 
-func validationMessage(lang, message string) string {
-	messages := map[string]map[string]string{
-		"is required": {
-			"en": "is required",
-			"es": "es obligatorio",
-		},
-		"must be exactly 4 digits": {
-			"en": "must be exactly 4 digits",
-			"es": "debe tener exactamente 4 dígitos",
-		},
-		"must be between 1 and 31": {
-			"en": "must be between 1 and 31",
-			"es": "debe estar entre 1 y 31",
-		},
-		"cannot be empty": {
-			"en": "cannot be empty",
-			"es": "no puede estar vacío",
-		},
-		"is too large": {
-			"en": "is too large (max 10 MB)",
-			"es": "es demasiado grande (máx. 10 MB)",
-		},
-		"must be a PDF or image": {
-			"en": "must be a PDF or image",
-			"es": "debe ser un PDF o una imagen",
-		},
-		"has an invalid format": {
-			"en": "has an invalid format",
-			"es": "tiene un formato inválido",
-		},
-		"cannot delete self owner": {
-			"en": "cannot delete self owner",
-			"es": "no se puede eliminar tu perfil de titular",
-		},
-	}
+func TestNotificationBody(lang string) string {
+	return Lookup(testNotificationBodies, lang)
+}
 
-	if byLang, ok := messages[message]; ok {
-		if translated, ok := byLang[lang]; ok {
+func validationMessage(lang, message string) string {
+	if byLang, ok := validationMessages[message]; ok {
+		if translated := Lookup(byLang, lang); translated != "" {
 			return translated
 		}
 	}
-
 	return message
+}
+
+var testNotificationBodies = map[string]string{
+	"en": "Test notification",
+	"es": "Notificación de prueba",
+	"fr": "Notification de test",
+	"de": "Testbenachrichtigung",
+	"it": "Notifica di prova",
+	"pl": "Powiadomienie testowe",
+	"pt": "Notificação de teste",
+	"ru": "Тестовое уведомление",
+	"tr": "Test bildirimi",
+	"uk": "Тестове сповіщення",
+	"zh": "测试通知",
+	"ja": "テスト通知",
+}
+
+var errorMessages = map[ErrorKey]map[string]string{
+	ErrUnauthenticated: {
+		"en": "unauthenticated",
+		"es": "no autenticado",
+		"fr": "non authentifié",
+		"de": "nicht authentifiziert",
+		"it": "non autenticato",
+		"pl": "nieuwierzytelniony",
+		"pt": "não autenticado",
+		"ru": "не аутентифицирован",
+		"tr": "kimlik doğrulanmadı",
+		"uk": "не автентифіковано",
+		"zh": "未通过身份验证",
+		"ja": "未認証",
+	},
+	ErrMissingAuthorizationHeader: {
+		"en": "missing or invalid authorization header",
+		"es": "encabezado de autorización ausente o inválido",
+		"fr": "en-tête d'autorisation manquant ou invalide",
+		"de": "fehlender oder ungültiger Autorisierungsheader",
+		"it": "intestazione di autorizzazione mancante o non valida",
+		"pl": "brakujący lub nieprawidłowy nagłówek autoryzacji",
+		"pt": "cabeçalho de autorização ausente ou inválido",
+		"ru": "отсутствует или недействителен заголовок авторизации",
+		"tr": "eksik veya geçersiz yetkilendirme başlığı",
+		"uk": "відсутній або недійсний заголовок авторизації",
+		"zh": "缺少或无效的授权标头",
+		"ja": "認証ヘッダーが欠落しているか無効です",
+	},
+	ErrInvalidToken: {
+		"en": "invalid or expired token",
+		"es": "token inválido o expirado",
+		"fr": "jeton invalide ou expiré",
+		"de": "ungültiges oder abgelaufenes Token",
+		"it": "token non valido o scaduto",
+		"pl": "nieprawidłowy lub wygasły token",
+		"pt": "token inválido ou expirado",
+		"ru": "недействительный или истёкший токен",
+		"tr": "geçersiz veya süresi dolmuş jeton",
+		"uk": "недійсний або прострочений токен",
+		"zh": "无效或已过期的令牌",
+		"ja": "無効または期限切れのトークン",
+	},
+	ErrFailedToResolveUser: {
+		"en": "failed to resolve user",
+		"es": "no se pudo resolver el usuario",
+		"fr": "impossible de résoudre l'utilisateur",
+		"de": "Benutzer konnte nicht ermittelt werden",
+		"it": "impossibile risolvere l'utente",
+		"pl": "nie udało się ustalić użytkownika",
+		"pt": "não foi possível resolver o usuário",
+		"ru": "не удалось определить пользователя",
+		"tr": "kullanıcı çözümlenemedi",
+		"uk": "не вдалося визначити користувача",
+		"zh": "无法解析用户",
+		"ja": "ユーザーを特定できませんでした",
+	},
+	ErrInvalidCardID: {
+		"en": "invalid card id",
+		"es": "id de tarjeta inválido",
+		"fr": "identifiant de carte invalide",
+		"de": "ungültige Karten-ID",
+		"it": "id carta non valido",
+		"pl": "nieprawidłowy identyfikator karty",
+		"pt": "id de cartão inválido",
+		"ru": "недействительный id карты",
+		"tr": "geçersiz kart kimliği",
+		"uk": "недійсний id картки",
+		"zh": "无效的卡片 ID",
+		"ja": "無効なカード ID",
+	},
+	ErrInvalidOwnerID: {
+		"en": "invalid owner id",
+		"es": "id de titular inválido",
+		"fr": "identifiant de titulaire invalide",
+		"de": "ungültige Inhaber-ID",
+		"it": "id titolare non valido",
+		"pl": "nieprawidłowy identyfikator posiadacza",
+		"pt": "id de titular inválido",
+		"ru": "недействительный id владельца",
+		"tr": "geçersiz kart sahibi kimliği",
+		"uk": "недійсний id власника",
+		"zh": "无效的持卡人 ID",
+		"ja": "無効な名義人 ID",
+	},
+	ErrCardNotFound: {
+		"en": "card not found",
+		"es": "tarjeta no encontrada",
+		"fr": "carte introuvable",
+		"de": "Karte nicht gefunden",
+		"it": "carta non trovata",
+		"pl": "nie znaleziono karty",
+		"pt": "cartão não encontrado",
+		"ru": "карта не найдена",
+		"tr": "kart bulunamadı",
+		"uk": "картку не знайдено",
+		"zh": "未找到卡片",
+		"ja": "カードが見つかりません",
+	},
+	ErrOwnerNotFound: {
+		"en": "owner not found",
+		"es": "titular no encontrado",
+		"fr": "titulaire introuvable",
+		"de": "Inhaber nicht gefunden",
+		"it": "titolare non trovato",
+		"pl": "nie znaleziono posiadacza",
+		"pt": "titular não encontrado",
+		"ru": "владелец не найден",
+		"tr": "kart sahibi bulunamadı",
+		"uk": "власника не знайдено",
+		"zh": "未找到持卡人",
+		"ja": "名義人が見つかりません",
+	},
+	ErrDeviceTokenNotFound: {
+		"en": "device token not found",
+		"es": "token de dispositivo no encontrado",
+		"fr": "jeton d'appareil introuvable",
+		"de": "Gerätetoken nicht gefunden",
+		"it": "token del dispositivo non trovato",
+		"pl": "nie znaleziono tokenu urządzenia",
+		"pt": "token do dispositivo não encontrado",
+		"ru": "токен устройства не найден",
+		"tr": "cihaz jetonu bulunamadı",
+		"uk": "токен пристрою не знайдено",
+		"zh": "未找到设备令牌",
+		"ja": "デバイストークンが見つかりません",
+	},
+	ErrInternalServerError: {
+		"en": "internal server error",
+		"es": "error interno del servidor",
+		"fr": "erreur interne du serveur",
+		"de": "interner Serverfehler",
+		"it": "errore interno del server",
+		"pl": "wewnętrzny błąd serwera",
+		"pt": "erro interno do servidor",
+		"ru": "внутренняя ошибка сервера",
+		"tr": "sunucu iç hatası",
+		"uk": "внутрішня помилка сервера",
+		"zh": "服务器内部错误",
+		"ja": "サーバー内部エラー",
+	},
+	ErrFailedToListCards: {
+		"en": "failed to list cards",
+		"es": "no se pudieron listar las tarjetas",
+		"fr": "impossible de lister les cartes",
+		"de": "Karten konnten nicht geladen werden",
+		"it": "impossibile elencare le carte",
+		"pl": "nie udało się wyświetlić kart",
+		"pt": "não foi possível listar os cartões",
+		"ru": "не удалось получить список карт",
+		"tr": "kartlar listelenemedi",
+		"uk": "не вдалося отримати список карток",
+		"zh": "无法列出卡片",
+		"ja": "カードを一覧表示できませんでした",
+	},
+	ErrFailedToListOwners: {
+		"en": "failed to list owners",
+		"es": "no se pudieron listar los titulares",
+		"fr": "impossible de lister les titulaires",
+		"de": "Inhaber konnten nicht geladen werden",
+		"it": "impossibile elencare i titolari",
+		"pl": "nie udało się wyświetlić posiadaczy",
+		"pt": "não foi possível listar os titulares",
+		"ru": "не удалось получить список владельцев",
+		"tr": "kart sahipleri listelenemedi",
+		"uk": "не вдалося отримати список власників",
+		"zh": "无法列出持卡人",
+		"ja": "名義人を一覧表示できませんでした",
+	},
+	ErrFailedToResolveTimezone: {
+		"en": "failed to resolve timezone",
+		"es": "no se pudo resolver la zona horaria",
+		"fr": "impossible de résoudre le fuseau horaire",
+		"de": "Zeitzone konnte nicht ermittelt werden",
+		"it": "impossibile risolvere il fuso orario",
+		"pl": "nie udało się ustalić strefy czasowej",
+		"pt": "não foi possível resolver o fuso horário",
+		"ru": "не удалось определить часовой пояс",
+		"tr": "saat dilimi çözümlenemedi",
+		"uk": "не вдалося визначити часовий пояс",
+		"zh": "无法解析时区",
+		"ja": "タイムゾーンを特定できませんでした",
+	},
+	ErrFailedToBuildDashboard: {
+		"en": "failed to build dashboard",
+		"es": "no se pudo generar el resumen",
+		"fr": "impossible de générer le tableau de bord",
+		"de": "Übersicht konnte nicht erstellt werden",
+		"it": "impossibile generare il riepilogo",
+		"pl": "nie udało się utworzyć podsumowania",
+		"pt": "não foi possível gerar o resumo",
+		"ru": "не удалось сформировать сводку",
+		"tr": "özet oluşturulamadı",
+		"uk": "не вдалося сформувати підсумок",
+		"zh": "无法生成概览",
+		"ja": "ダッシュボードを作成できませんでした",
+	},
+	ErrOwnerHasAssignedCards: {
+		"en": "owner has assigned cards",
+		"es": "el titular tiene tarjetas asignadas",
+		"fr": "le titulaire a des cartes associées",
+		"de": "dem Inhaber sind Karten zugeordnet",
+		"it": "il titolare ha carte assegnate",
+		"pl": "posiadacz ma przypisane karty",
+		"pt": "o titular tem cartões atribuídos",
+		"ru": "у владельца есть привязанные карты",
+		"tr": "kart sahibine atanmış kartlar var",
+		"uk": "у власника є призначені картки",
+		"zh": "该持卡人仍有关联卡片",
+		"ja": "名義人にカードが割り当てられています",
+	},
+	ErrNoDeviceTokensRegistered: {
+		"en": "no device tokens registered",
+		"es": "no hay tokens de dispositivo registrados",
+		"fr": "aucun jeton d'appareil enregistré",
+		"de": "keine Gerätetoken registriert",
+		"it": "nessun token del dispositivo registrato",
+		"pl": "brak zarejestrowanych tokenów urządzenia",
+		"pt": "nenhum token de dispositivo registrado",
+		"ru": "нет зарегистрированных токенов устройства",
+		"tr": "kayıtlı cihaz jetonu yok",
+		"uk": "немає зареєстрованих токенів пристрою",
+		"zh": "未注册设备令牌",
+		"ja": "登録されたデバイストークンがありません",
+	},
+	ErrFailedToSendNotification: {
+		"en": "failed to send notification",
+		"es": "no se pudo enviar la notificación",
+		"fr": "impossible d'envoyer la notification",
+		"de": "Benachrichtigung konnte nicht gesendet werden",
+		"it": "impossibile inviare la notifica",
+		"pl": "nie udało się wysłać powiadomienia",
+		"pt": "não foi possível enviar a notificação",
+		"ru": "не удалось отправить уведомление",
+		"tr": "bildirim gönderilemedi",
+		"uk": "не вдалося надіслати сповіщення",
+		"zh": "无法发送通知",
+		"ja": "通知を送信できませんでした",
+	},
+	ErrUserNotFound: {
+		"en": "user not found",
+		"es": "usuario no encontrado",
+		"fr": "utilisateur introuvable",
+		"de": "Benutzer nicht gefunden",
+		"it": "utente non trovato",
+		"pl": "nie znaleziono użytkownika",
+		"pt": "usuário não encontrado",
+		"ru": "пользователь не найден",
+		"tr": "kullanıcı bulunamadı",
+		"uk": "користувача не знайдено",
+		"zh": "未找到用户",
+		"ja": "ユーザーが見つかりません",
+	},
+	ErrFailedToDeleteAccount: {
+		"en": "failed to delete account",
+		"es": "no se pudo eliminar la cuenta",
+		"fr": "impossible de supprimer le compte",
+		"de": "Konto konnte nicht gelöscht werden",
+		"it": "impossibile eliminare l'account",
+		"pl": "nie udało się usunąć konta",
+		"pt": "não foi possível excluir a conta",
+		"ru": "не удалось удалить аккаунт",
+		"tr": "hesap silinemedi",
+		"uk": "не вдалося видалити обліковий запис",
+		"zh": "无法删除账户",
+		"ja": "アカウントを削除できませんでした",
+	},
+	ErrFailedToAcceptTerms: {
+		"en": "failed to accept terms",
+		"es": "no se pudo registrar la aceptación de términos",
+		"fr": "impossible d'enregistrer l'acceptation des conditions",
+		"de": "Annahme der Bedingungen konnte nicht gespeichert werden",
+		"it": "impossibile registrare l'accettazione dei termini",
+		"pl": "nie udało się zapisać akceptacji regulaminu",
+		"pt": "não foi possível registrar a aceitação dos termos",
+		"ru": "не удалось сохранить согласие с условиями",
+		"tr": "şartların kabulü kaydedilemedi",
+		"uk": "не вдалося зберегти прийняття умов",
+		"zh": "无法记录条款接受",
+		"ja": "利用規約の同意を記録できませんでした",
+	},
+	ErrInvalidFeedbackID: {
+		"en": "invalid feedback id",
+		"es": "id de feedback inválido",
+		"fr": "identifiant de commentaire invalide",
+		"de": "ungültige Feedback-ID",
+		"it": "id feedback non valido",
+		"pl": "nieprawidłowy identyfikator opinii",
+		"pt": "id de feedback inválido",
+		"ru": "недействительный id отзыва",
+		"tr": "geçersiz geri bildirim kimliği",
+		"uk": "недійсний id відгуку",
+		"zh": "无效的反馈 ID",
+		"ja": "無効なフィードバック ID",
+	},
+	ErrFeedbackNotFound: {
+		"en": "feedback not found",
+		"es": "feedback no encontrado",
+		"fr": "commentaire introuvable",
+		"de": "Feedback nicht gefunden",
+		"it": "feedback non trovato",
+		"pl": "nie znaleziono opinii",
+		"pt": "feedback não encontrado",
+		"ru": "отзыв не найден",
+		"tr": "geri bildirim bulunamadı",
+		"uk": "відгук не знайдено",
+		"zh": "未找到反馈",
+		"ja": "フィードバックが見つかりません",
+	},
+	ErrFailedToListFeedback: {
+		"en": "failed to list feedback",
+		"es": "no se pudo listar el feedback",
+		"fr": "impossible de lister les commentaires",
+		"de": "Feedback konnte nicht geladen werden",
+		"it": "impossibile elencare i feedback",
+		"pl": "nie udało się wyświetlić opinii",
+		"pt": "não foi possível listar o feedback",
+		"ru": "не удалось получить список отзывов",
+		"tr": "geri bildirimler listelenemedi",
+		"uk": "не вдалося отримати список відгуків",
+		"zh": "无法列出反馈",
+		"ja": "フィードバックを一覧表示できませんでした",
+	},
+	ErrInvalidFeedbackAdminToken: {
+		"en": "invalid or missing feedback admin token",
+		"es": "token de administración de feedback inválido o ausente",
+		"fr": "jeton d'administration des commentaires invalide ou manquant",
+		"de": "ungültiges oder fehlendes Feedback-Admin-Token",
+		"it": "token di amministrazione feedback non valido o mancante",
+		"pl": "nieprawidłowy lub brakujący token administratora opinii",
+		"pt": "token de administração de feedback inválido ou ausente",
+		"ru": "недействительный или отсутствующий токен администратора отзывов",
+		"tr": "geçersiz veya eksik geri bildirim yönetici jetonu",
+		"uk": "недійсний або відсутній токен адміністратора відгуків",
+		"zh": "无效或缺失的反馈管理令牌",
+		"ja": "フィードバック管理トークンが無効またはありません",
+	},
+	ErrContractFileRequired: {
+		"en": "a PDF or image file is required",
+		"es": "se requiere un archivo PDF o imagen",
+		"fr": "un fichier PDF ou une image est requis",
+		"de": "eine PDF- oder Bilddatei ist erforderlich",
+		"it": "è richiesto un file PDF o un'immagine",
+		"pl": "wymagany jest plik PDF lub obraz",
+		"pt": "é necessário um arquivo PDF ou imagem",
+		"ru": "требуется файл PDF или изображение",
+		"tr": "PDF veya görüntü dosyası gerekli",
+		"uk": "потрібен файл PDF або зображення",
+		"zh": "需要 PDF 或图片文件",
+		"ja": "PDF または画像ファイルが必要です",
+	},
+	ErrContractAnalyzeFailed: {
+		"en": "failed to analyze the contract",
+		"es": "no se pudo analizar el contrato",
+		"fr": "impossible d'analyser le contrat",
+		"de": "Vertrag konnte nicht analysiert werden",
+		"it": "impossibile analizzare il contratto",
+		"pl": "nie udało się przeanalizować umowy",
+		"pt": "não foi possível analisar o contrato",
+		"ru": "не удалось проанализировать договор",
+		"tr": "sözleşme analiz edilemedi",
+		"uk": "не вдалося проаналізувати договір",
+		"zh": "无法分析合同",
+		"ja": "契約を分析できませんでした",
+	},
+	ErrContractAIUnavailable: {
+		"en": "contract analysis is temporarily unavailable",
+		"es": "el análisis de contratos no está disponible por ahora",
+		"fr": "l'analyse de contrat est temporairement indisponible",
+		"de": "Vertragsanalyse ist vorübergehend nicht verfügbar",
+		"it": "l'analisi del contratto non è al momento disponibile",
+		"pl": "analiza umowy jest chwilowo niedostępna",
+		"pt": "a análise de contratos está temporariamente indisponível",
+		"ru": "анализ договоров временно недоступен",
+		"tr": "sözleşme analizi geçici olarak kullanılamıyor",
+		"uk": "аналіз договорів тимчасово недоступний",
+		"zh": "合同分析暂时不可用",
+		"ja": "契約分析は一時的に利用できません",
+	},
+	ErrContractAnalyzeLimitReached: {
+		"en": "beta limit reached: you can analyze up to 5 contracts",
+		"es": "límite beta alcanzado: puedes analizar hasta 5 contratos",
+		"fr": "limite bêta atteinte : vous pouvez analyser jusqu'à 5 contrats",
+		"de": "Beta-Limit erreicht: Sie können bis zu 5 Verträge analysieren",
+		"it": "limite beta raggiunto: puoi analizzare fino a 5 contratti",
+		"pl": "osiągnięto limit beta: możesz przeanalizować maksymalnie 5 umów",
+		"pt": "limite beta atingido: você pode analisar até 5 contratos",
+		"ru": "достигнут бета-лимит: можно проанализировать до 5 договоров",
+		"tr": "beta sınırına ulaşıldı: en fazla 5 sözleşme analiz edebilirsiniz",
+		"uk": "досягнуто бета-ліміт: можна проаналізувати до 5 договорів",
+		"zh": "已达测试版上限：最多可分析 5 份合同",
+		"ja": "ベータ上限に達しました：契約は最大 5 件まで分析できます",
+	},
+	ErrFailedToGetContractUsage: {
+		"en": "failed to get contract analysis usage",
+		"es": "no se pudo obtener el uso de análisis de contratos",
+		"fr": "impossible d'obtenir l'utilisation de l'analyse de contrats",
+		"de": "Nutzung der Vertragsanalyse konnte nicht abgerufen werden",
+		"it": "impossibile ottenere l'utilizzo dell'analisi contratti",
+		"pl": "nie udało się pobrać limitu analizy umów",
+		"pt": "não foi possível obter o uso da análise de contratos",
+		"ru": "не удалось получить использование анализа договоров",
+		"tr": "sözleşme analizi kullanımı alınamadı",
+		"uk": "не вдалося отримати використання аналізу договорів",
+		"zh": "无法获取合同分析用量",
+		"ja": "契約分析の利用状況を取得できませんでした",
+	},
+	ErrFailedToGetPaymentCount: {
+		"en": "failed to get payment count",
+		"es": "no se pudo obtener el conteo de pagos",
+		"fr": "impossible d'obtenir le nombre de paiements",
+		"de": "Zahlungsanzahl konnte nicht abgerufen werden",
+		"it": "impossibile ottenere il conteggio dei pagamenti",
+		"pl": "nie udało się pobrać liczby płatności",
+		"pt": "não foi possível obter a contagem de pagamentos",
+		"ru": "не удалось получить количество платежей",
+		"tr": "ödeme sayısı alınamadı",
+		"uk": "не вдалося отримати кількість платежів",
+		"zh": "无法获取付款数量",
+		"ja": "支払い件数を取得できませんでした",
+	},
+	ErrFailedToBuildPulse: {
+		"en": "failed to build pulse",
+		"es": "no se pudo construir el Pulse",
+		"fr": "impossible de construire le Pulse",
+		"de": "Pulse konnte nicht erstellt werden",
+		"it": "impossibile creare il Pulse",
+		"pl": "nie udało się utworzyć Pulse",
+		"pt": "não foi possível construir o Pulse",
+		"ru": "не удалось построить Pulse",
+		"tr": "Pulse oluşturulamadı",
+		"uk": "не вдалося побудувати Pulse",
+		"zh": "无法生成 Pulse",
+		"ja": "Pulse を作成できませんでした",
+	},
+	ErrFailedToListLessons: {
+		"en": "failed to list completed lessons",
+		"es": "no se pudieron listar las lecciones completadas",
+		"fr": "impossible de lister les leçons terminées",
+		"de": "abgeschlossene Lektionen konnten nicht geladen werden",
+		"it": "impossibile elencare le lezioni completate",
+		"pl": "nie udało się wyświetlić ukończonych lekcji",
+		"pt": "não foi possível listar as lições concluídas",
+		"ru": "не удалось получить список пройденных уроков",
+		"tr": "tamamlanan dersler listelenemedi",
+		"uk": "не вдалося отримати список завершених уроків",
+		"zh": "无法列出已完成的课程",
+		"ja": "完了したレッスンを一覧表示できませんでした",
+	},
+	ErrFailedToMarkLesson: {
+		"en": "failed to mark lesson as completed",
+		"es": "no se pudo marcar la lección como completada",
+		"fr": "impossible de marquer la leçon comme terminée",
+		"de": "Lektion konnte nicht als abgeschlossen markiert werden",
+		"it": "impossibile segnare la lezione come completata",
+		"pl": "nie udało się oznaczyć lekcji jako ukończonej",
+		"pt": "não foi possível marcar a lição como concluída",
+		"ru": "не удалось отметить урок как пройденный",
+		"tr": "ders tamamlandı olarak işaretlenemedi",
+		"uk": "не вдалося позначити урок як завершений",
+		"zh": "无法将课程标记为已完成",
+		"ja": "レッスンを完了済みにできませんでした",
+	},
+	ErrFailedToUnmarkLesson: {
+		"en": "failed to unmark lesson",
+		"es": "no se pudo desmarcar la lección",
+		"fr": "impossible d'annuler le marquage de la leçon",
+		"de": "Markierung der Lektion konnte nicht entfernt werden",
+		"it": "impossibile togliere il segno dalla lezione",
+		"pl": "nie udało się odznaczyć lekcji",
+		"pt": "não foi possível desmarcar a lição",
+		"ru": "не удалось снять отметку с урока",
+		"tr": "dersin işareti kaldırılamadı",
+		"uk": "не вдалося зняти позначку з уроку",
+		"zh": "无法取消课程标记",
+		"ja": "レッスンの完了を解除できませんでした",
+	},
+}
+
+var validationMessages = map[string]map[string]string{
+	"is required": {
+		"en": "is required",
+		"es": "es obligatorio",
+		"fr": "est obligatoire",
+		"de": "ist erforderlich",
+		"it": "è obbligatorio",
+		"pl": "jest wymagane",
+		"pt": "é obrigatório",
+		"ru": "обязательно",
+		"tr": "zorunludur",
+		"uk": "є обов'язковим",
+		"zh": "为必填项",
+		"ja": "は必須です",
+	},
+	"must be exactly 4 digits": {
+		"en": "must be exactly 4 digits",
+		"es": "debe tener exactamente 4 dígitos",
+		"fr": "doit comporter exactement 4 chiffres",
+		"de": "muss genau 4 Ziffern haben",
+		"it": "deve contenere esattamente 4 cifre",
+		"pl": "musi mieć dokładnie 4 cyfry",
+		"pt": "deve ter exatamente 4 dígitos",
+		"ru": "должно состоять ровно из 4 цифр",
+		"tr": "tam olarak 4 basamak olmalıdır",
+		"uk": "має містити рівно 4 цифри",
+		"zh": "必须正好是 4 位数字",
+		"ja": "は 4 桁である必要があります",
+	},
+	"must be between 1 and 31": {
+		"en": "must be between 1 and 31",
+		"es": "debe estar entre 1 y 31",
+		"fr": "doit être compris entre 1 et 31",
+		"de": "muss zwischen 1 und 31 liegen",
+		"it": "deve essere compreso tra 1 e 31",
+		"pl": "musi być między 1 a 31",
+		"pt": "deve estar entre 1 e 31",
+		"ru": "должно быть от 1 до 31",
+		"tr": "1 ile 31 arasında olmalıdır",
+		"uk": "має бути від 1 до 31",
+		"zh": "必须介于 1 和 31 之间",
+		"ja": "は 1 から 31 の間である必要があります",
+	},
+	"cannot be empty": {
+		"en": "cannot be empty",
+		"es": "no puede estar vacío",
+		"fr": "ne peut pas être vide",
+		"de": "darf nicht leer sein",
+		"it": "non può essere vuoto",
+		"pl": "nie może być puste",
+		"pt": "não pode estar vazio",
+		"ru": "не может быть пустым",
+		"tr": "boş olamaz",
+		"uk": "не може бути порожнім",
+		"zh": "不能为空",
+		"ja": "は空にできません",
+	},
+	"is too large": {
+		"en": "is too large (max 10 MB)",
+		"es": "es demasiado grande (máx. 10 MB)",
+		"fr": "est trop volumineux (max. 10 Mo)",
+		"de": "ist zu groß (max. 10 MB)",
+		"it": "è troppo grande (max 10 MB)",
+		"pl": "jest za duży (maks. 10 MB)",
+		"pt": "é grande demais (máx. 10 MB)",
+		"ru": "слишком большой (макс. 10 МБ)",
+		"tr": "çok büyük (en fazla 10 MB)",
+		"uk": "завеликий (макс. 10 МБ)",
+		"zh": "过大（最大 10 MB）",
+		"ja": "が大きすぎます（最大 10 MB）",
+	},
+	"must be a PDF or image": {
+		"en": "must be a PDF or image",
+		"es": "debe ser un PDF o una imagen",
+		"fr": "doit être un PDF ou une image",
+		"de": "muss ein PDF oder Bild sein",
+		"it": "deve essere un PDF o un'immagine",
+		"pl": "musi być plikiem PDF lub obrazem",
+		"pt": "deve ser um PDF ou uma imagem",
+		"ru": "должен быть PDF или изображением",
+		"tr": "PDF veya görüntü olmalıdır",
+		"uk": "має бути PDF або зображенням",
+		"zh": "必须是 PDF 或图片",
+		"ja": "は PDF または画像である必要があります",
+	},
+	"has an invalid format": {
+		"en": "has an invalid format",
+		"es": "tiene un formato inválido",
+		"fr": "a un format invalide",
+		"de": "hat ein ungültiges Format",
+		"it": "ha un formato non valido",
+		"pl": "ma nieprawidłowy format",
+		"pt": "tem um formato inválido",
+		"ru": "имеет недопустимый формат",
+		"tr": "geçersiz bir formata sahip",
+		"uk": "має недійсний формат",
+		"zh": "格式无效",
+		"ja": "の形式が無効です",
+	},
+	"cannot delete self owner": {
+		"en": "cannot delete self owner",
+		"es": "no se puede eliminar tu perfil de titular",
+		"fr": "impossible de supprimer votre profil de titulaire",
+		"de": "Ihr Inhaberprofil kann nicht gelöscht werden",
+		"it": "non puoi eliminare il tuo profilo di titolare",
+		"pl": "nie można usunąć własnego profilu posiadacza",
+		"pt": "não é possível excluir seu perfil de titular",
+		"ru": "нельзя удалить свой профиль владельца",
+		"tr": "kendi kart sahibi profiliniz silinemez",
+		"uk": "не можна видалити власний профіль власника",
+		"zh": "无法删除自己的持卡人资料",
+		"ja": "自分の名義人プロフィールは削除できません",
+	},
 }
