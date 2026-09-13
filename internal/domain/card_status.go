@@ -85,6 +85,7 @@ type Payment struct {
 	CycleEnd time.Time `json:"cycle_end"`
 	PaidAt   time.Time `json:"paid_at"`
 	Notes    *string   `json:"notes"`
+	CanUndo  bool      `json:"can_undo"`
 }
 
 type CurrentCycleResponse struct {

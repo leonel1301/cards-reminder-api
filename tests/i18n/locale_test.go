@@ -43,6 +43,18 @@ func TestFailedToGetPaymentCountMessages(t *testing.T) {
 	}
 }
 
+func TestNoPaymentToUndoMessages(t *testing.T) {
+	if got := i18n.Error("en", i18n.ErrNoPaymentToUndo); got != "there is no payment to undo" {
+		t.Errorf("en = %q", got)
+	}
+	if got := i18n.Error("es", i18n.ErrNoPaymentToUndo); got != "no hay un pago para deshacer" {
+		t.Errorf("es = %q", got)
+	}
+	if got := i18n.Error("ja", i18n.ErrNoPaymentToUndo); got != "取り消せる支払いはありません" {
+		t.Errorf("ja = %q", got)
+	}
+}
+
 func TestLessonProgressMessages(t *testing.T) {
 	if got := i18n.Error("en", i18n.ErrFailedToListLessons); got != "failed to list completed lessons" {
 		t.Errorf("list en = %q", got)

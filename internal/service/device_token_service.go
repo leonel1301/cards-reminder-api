@@ -35,6 +35,10 @@ func (s *DeviceTokenService) Register(ctx context.Context, userID uuid.UUID, inp
 	}
 
 	input.Timezone = NormalizeTimezone(input.Timezone)
+	if input.ReminderHour != nil {
+		hour := NormalizeReminderHour(input.ReminderHour)
+		input.ReminderHour = &hour
+	}
 
 	return s.repo.Upsert(ctx, userID, input)
 }

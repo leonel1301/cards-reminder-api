@@ -105,7 +105,6 @@ func (h *CardStatusHandler) GetDashboard(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-
 func (h *CardStatusHandler) GetPulse(c *gin.Context) {
 	user, ok := middleware.UserFromContext(c)
 	if !ok {
@@ -227,6 +226,33 @@ func (h *CardStatusHandler) MarkPaid(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
+func (h *CardStatusHandler) UndoLastPayment(c *gin.Context) {
+	user, ok := middleware.UserFromContext(c)
+	if !ok {
+		respondUnauthenticated(c)
+		return
+	}
+
+	cardID, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		respondError(c, http.StatusBadRequest, i18n.ErrInvalidCardID)
+		return
+	}
+
+	timezone, ok := h.userTimezone(c, user.ID)
+	if !ok {
+		return
+	}
+
+	response, err := h.cardStatusService.UndoLastPayment(c.Request.Context(), user.ID, cardID, timezone)
+	if err != nil {
+		h.handleError(c, err)
+		return
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
 func (h *CardStatusHandler) userTimezone(c *gin.Context, userID uuid.UUID) (string, bool) {
 	timezone, err := h.deviceTokenService.GetTimezoneForUser(c.Request.Context(), userID)
 	if err != nil {
@@ -238,6 +264,8 @@ func (h *CardStatusHandler) userTimezone(c *gin.Context, userID uuid.UUID) (stri
 
 func (h *CardStatusHandler) handleError(c *gin.Context, err error) {
 	switch {
+	case errors.Is(err, service.ErrNoPaymentToUndo):
+		respondError(c, http.StatusNotFound, i18n.ErrNoPaymentToUndo)
 	case errors.Is(err, repository.ErrNotFound):
 		respondError(c, http.StatusNotFound, i18n.ErrCardNotFound)
 	default:

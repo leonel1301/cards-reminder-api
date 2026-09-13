@@ -2,12 +2,15 @@ package service
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/leonelortega/cards-reminder-api/internal/domain"
 	"github.com/leonelortega/cards-reminder-api/internal/repository"
 )
+
+var ErrNoPaymentToUndo = errors.New("no payment to undo")
 
 type CardStatusService struct {
 	cardRepo    *repository.CardRepository
@@ -184,7 +187,6 @@ func (s *CardStatusService) GetCurrentCycle(ctx context.Context, userID, cardID 
 	}, nil
 }
 
-
 func (s *CardStatusService) GetPulse(ctx context.Context, userID uuid.UUID, timezone, language string) (*domain.PulseResponse, error) {
 	cards, err := s.cardRepo.ListByUserID(ctx, userID)
 	if err != nil {
@@ -255,7 +257,13 @@ func (s *CardStatusService) ListPayments(ctx context.Context, userID, cardID uui
 	}
 
 	payments := make([]domain.Payment, 0, len(records))
+	var latestID uuid.UUID
+	var latestPaidAt time.Time
 	for _, record := range records {
+		if latestID == uuid.Nil || record.PaidAt.After(latestPaidAt) || (record.PaidAt.Equal(latestPaidAt) && record.ID.String() > latestID.String()) {
+			latestID = record.ID
+			latestPaidAt = record.PaidAt
+		}
 		payments = append(payments, domain.Payment{
 			ID:       record.ID,
 			CardID:   record.CardID,
@@ -263,6 +271,9 @@ func (s *CardStatusService) ListPayments(ctx context.Context, userID, cardID uui
 			PaidAt:   record.PaidAt,
 			Notes:    record.Notes,
 		})
+	}
+	for i := range payments {
+		payments[i].CanUndo = payments[i].ID == latestID
 	}
 	if payments == nil {
 		payments = []domain.Payment{}
@@ -272,6 +283,29 @@ func (s *CardStatusService) ListPayments(ctx context.Context, userID, cardID uui
 		Card:     *card,
 		Payments: payments,
 	}, nil
+}
+
+func (s *CardStatusService) UndoLastPayment(ctx context.Context, userID, cardID uuid.UUID, timezone string) (*domain.CardStatusResponse, error) {
+	if _, err := s.cardRepo.GetByIDAndUserID(ctx, cardID, userID); err != nil {
+		return nil, err
+	}
+
+	latest, err := s.paymentRepo.GetLatestByCardID(ctx, cardID)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			return nil, ErrNoPaymentToUndo
+		}
+		return nil, err
+	}
+
+	if err := s.paymentRepo.DeleteByID(ctx, latest.ID); err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			return nil, ErrNoPaymentToUndo
+		}
+		return nil, err
+	}
+
+	return s.GetStatus(ctx, userID, cardID, timezone)
 }
 
 func (s *CardStatusService) buildStatusForCard(ctx context.Context, card domain.Card, ref time.Time, loc *time.Location) (domain.CardStatusInfo, []time.Time, error) {

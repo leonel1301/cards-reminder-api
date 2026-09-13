@@ -151,6 +151,47 @@ func (r *PaymentRepository) ListByCardID(ctx context.Context, cardID uuid.UUID) 
 	return payments, nil
 }
 
+func (r *PaymentRepository) GetLatestByCardID(ctx context.Context, cardID uuid.UUID) (*PaymentRecord, error) {
+	const query = `
+		SELECT id, card_id, cycle_end, paid_at, notes
+		FROM card_payments
+		WHERE card_id = $1
+		ORDER BY paid_at DESC, id DESC
+		LIMIT 1
+	`
+
+	var payment PaymentRecord
+	err := r.pool.QueryRow(ctx, query, cardID).Scan(
+		&payment.ID,
+		&payment.CardID,
+		&payment.CycleEnd,
+		&payment.PaidAt,
+		&payment.Notes,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotFound
+		}
+		return nil, fmt.Errorf("get latest payment: %w", err)
+	}
+
+	return &payment, nil
+}
+
+func (r *PaymentRepository) DeleteByID(ctx context.Context, id uuid.UUID) error {
+	const query = `DELETE FROM card_payments WHERE id = $1`
+
+	result, err := r.pool.Exec(ctx, query, id)
+	if err != nil {
+		return fmt.Errorf("delete payment: %w", err)
+	}
+	if result.RowsAffected() == 0 {
+		return ErrNotFound
+	}
+
+	return nil
+}
+
 func (r *PaymentRepository) GetByCardIDAndCycleEnd(ctx context.Context, cardID uuid.UUID, cycleEnd time.Time) (*PaymentRecord, error) {
 	const query = `
 		SELECT id, card_id, cycle_end, paid_at, notes

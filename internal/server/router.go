@@ -95,6 +95,7 @@ func (r *Router) Setup() *gin.Engine {
 		authGroup.GET("/cards/:id/current-cycle", r.cardStatusHandler.GetCurrentCycle)
 		authGroup.GET("/cards/:id/payments", r.cardStatusHandler.ListPayments)
 		authGroup.POST("/cards/:id/payments", r.cardStatusHandler.MarkPaid)
+		authGroup.DELETE("/cards/:id/payments/last", r.cardStatusHandler.UndoLastPayment)
 		authGroup.GET("/cards/:id", r.cardHandler.Get)
 		authGroup.PATCH("/cards/:id", r.cardHandler.Update)
 		authGroup.DELETE("/cards/:id", r.cardHandler.Delete)

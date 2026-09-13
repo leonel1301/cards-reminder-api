@@ -6,6 +6,17 @@ import (
 )
 
 const DefaultTimezone = "America/Lima"
+const DefaultReminderHour = 8
+
+func NormalizeReminderHour(hour *int) int {
+	if hour == nil {
+		return DefaultReminderHour
+	}
+	if *hour < 0 || *hour > 23 {
+		return DefaultReminderHour
+	}
+	return *hour
+}
 
 func NormalizeTimezone(timezone string) string {
 	timezone = strings.TrimSpace(timezone)

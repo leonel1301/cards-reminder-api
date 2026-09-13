@@ -35,6 +35,7 @@ const (
 	ErrContractAnalyzeLimitReached ErrorKey = "contract_analyze_limit_reached"
 	ErrFailedToGetContractUsage    ErrorKey = "failed_to_get_contract_usage"
 	ErrFailedToGetPaymentCount     ErrorKey = "failed_to_get_payment_count"
+	ErrNoPaymentToUndo             ErrorKey = "no_payment_to_undo"
 	ErrFailedToBuildPulse          ErrorKey = "failed_to_build_pulse"
 	ErrFailedToListLessons         ErrorKey = "failed_to_list_lessons"
 	ErrFailedToMarkLesson          ErrorKey = "failed_to_mark_lesson"
@@ -503,6 +504,20 @@ var errorMessages = map[ErrorKey]map[string]string{
 		"uk": "не вдалося отримати кількість платежів",
 		"zh": "无法获取付款数量",
 		"ja": "支払い件数を取得できませんでした",
+	},
+	ErrNoPaymentToUndo: {
+		"en": "there is no payment to undo",
+		"es": "no hay un pago para deshacer",
+		"fr": "aucun paiement à annuler",
+		"de": "es gibt keine Zahlung zum Rückgängigmachen",
+		"it": "non c'è un pagamento da annullare",
+		"pl": "nie ma płatności do cofnięcia",
+		"pt": "não há um pagamento para desfazer",
+		"ru": "нет платежа для отмены",
+		"tr": "geri alınacak bir ödeme yok",
+		"uk": "немає платежу для скасування",
+		"zh": "没有可撤销的付款",
+		"ja": "取り消せる支払いはありません",
 	},
 	ErrFailedToBuildPulse: {
 		"en": "failed to build pulse",

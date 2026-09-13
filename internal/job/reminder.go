@@ -14,13 +14,13 @@ import (
 )
 
 type ReminderJob struct {
-	deviceRepo          *repository.DeviceTokenRepository
-	ownerRepo           *repository.OwnerRepository
-	cardStatusSvc       *service.CardStatusService
-	notificationSvc     *service.NotificationService
-	defaultTimezone     string
-	reminderHour        int
-	now                 func() time.Time
+	deviceRepo      *repository.DeviceTokenRepository
+	ownerRepo       *repository.OwnerRepository
+	cardStatusSvc   *service.CardStatusService
+	notificationSvc *service.NotificationService
+	defaultTimezone string
+	reminderHour    int
+	now             func() time.Time
 }
 
 type reminderBatch struct {
@@ -66,7 +66,11 @@ func (j *ReminderJob) Run(ctx context.Context) (*domain.ReminderJobResult, error
 
 	for _, device := range devices {
 		timezone := service.ResolveTimezone(device.Timezone, j.defaultTimezone)
-		if !service.IsLocalReminderHour(now, timezone, j.reminderHour, j.defaultTimezone) {
+		hour := device.ReminderHour
+		if hour < 0 || hour > 23 {
+			hour = j.reminderHour
+		}
+		if !service.IsLocalReminderHour(now, timezone, hour, j.defaultTimezone) {
 			result.DevicesSkippedOutsideHour++
 			continue
 		}

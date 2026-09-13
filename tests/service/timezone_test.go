@@ -30,6 +30,20 @@ func TestIsLocalReminderHour(t *testing.T) {
 	}
 }
 
+func TestNormalizeReminderHour(t *testing.T) {
+	if got := service.NormalizeReminderHour(nil); got != service.DefaultReminderHour {
+		t.Fatalf("nil = %d, want %d", got, service.DefaultReminderHour)
+	}
+	hour := 21
+	if got := service.NormalizeReminderHour(&hour); got != 21 {
+		t.Fatalf("21 = %d", got)
+	}
+	invalid := 25
+	if got := service.NormalizeReminderHour(&invalid); got != service.DefaultReminderHour {
+		t.Fatalf("25 = %d, want default", got)
+	}
+}
+
 func mustParseTime(t *testing.T, value string) time.Time {
 	t.Helper()
 	parsed, err := time.Parse(time.RFC3339, value)
