@@ -21,20 +21,22 @@ func NewDeviceTokenRepository(pool *pgxpool.Pool) *DeviceTokenRepository {
 
 func (r *DeviceTokenRepository) Upsert(ctx context.Context, userID uuid.UUID, input domain.RegisterDeviceInput) (*domain.DeviceToken, error) {
 	const query = `
-		INSERT INTO device_tokens (user_id, fcm_token, platform, language, timezone, reminder_hour)
-		VALUES ($1, $2, $3, $4, $5, COALESCE($6, 8))
+		INSERT INTO device_tokens (user_id, fcm_token, platform, language, timezone, reminder_hour, sound_style, hide_details)
+		VALUES ($1, $2, $3, $4, $5, COALESCE($6, 8), COALESCE($7, 'waloop'), COALESCE($8, false))
 		ON CONFLICT (fcm_token) DO UPDATE SET
 			user_id = EXCLUDED.user_id,
 			platform = EXCLUDED.platform,
 			language = EXCLUDED.language,
 			timezone = EXCLUDED.timezone,
 			reminder_hour = COALESCE($6, device_tokens.reminder_hour),
+			sound_style = COALESCE($7, device_tokens.sound_style),
+			hide_details = COALESCE($8, device_tokens.hide_details),
 			updated_at = now()
-		RETURNING id, user_id, fcm_token, platform, language, timezone, reminder_hour, created_at, updated_at
+		RETURNING id, user_id, fcm_token, platform, language, timezone, reminder_hour, sound_style, hide_details, created_at, updated_at
 	`
 
 	var token domain.DeviceToken
-	err := r.pool.QueryRow(ctx, query, userID, input.FCMToken, input.Platform, input.Language, input.Timezone, input.ReminderHour).Scan(
+	err := r.pool.QueryRow(ctx, query, userID, input.FCMToken, input.Platform, input.Language, input.Timezone, input.ReminderHour, input.SoundStyle, input.HideDetails).Scan(
 		&token.ID,
 		&token.UserID,
 		&token.FCMToken,
@@ -42,6 +44,8 @@ func (r *DeviceTokenRepository) Upsert(ctx context.Context, userID uuid.UUID, in
 		&token.Language,
 		&token.Timezone,
 		&token.ReminderHour,
+		&token.SoundStyle,
+		&token.HideDetails,
 		&token.CreatedAt,
 		&token.UpdatedAt,
 	)
@@ -69,7 +73,7 @@ func (r *DeviceTokenRepository) DeleteByTokenAndUserID(ctx context.Context, user
 
 func (r *DeviceTokenRepository) ListByUserID(ctx context.Context, userID uuid.UUID) ([]domain.DeviceToken, error) {
 	const query = `
-		SELECT id, user_id, fcm_token, platform, language, timezone, reminder_hour, created_at, updated_at
+		SELECT id, user_id, fcm_token, platform, language, timezone, reminder_hour, sound_style, hide_details, created_at, updated_at
 		FROM device_tokens
 		WHERE user_id = $1
 		ORDER BY updated_at DESC
@@ -86,7 +90,7 @@ func (r *DeviceTokenRepository) ListByUserID(ctx context.Context, userID uuid.UU
 
 func (r *DeviceTokenRepository) ListAll(ctx context.Context) ([]domain.DeviceToken, error) {
 	const query = `
-		SELECT id, user_id, fcm_token, platform, language, timezone, reminder_hour, created_at, updated_at
+		SELECT id, user_id, fcm_token, platform, language, timezone, reminder_hour, sound_style, hide_details, created_at, updated_at
 		FROM device_tokens
 		ORDER BY user_id, updated_at DESC
 	`
@@ -200,6 +204,8 @@ func scanDeviceTokens(rows deviceTokenRows) ([]domain.DeviceToken, error) {
 			&token.Language,
 			&token.Timezone,
 			&token.ReminderHour,
+			&token.SoundStyle,
+			&token.HideDetails,
 			&token.CreatedAt,
 			&token.UpdatedAt,
 		); err != nil {

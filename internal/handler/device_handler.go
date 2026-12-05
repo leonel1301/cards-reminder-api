@@ -22,11 +22,13 @@ func NewDeviceHandler(deviceService *service.DeviceTokenService) *DeviceHandler 
 }
 
 type registerDeviceRequest struct {
-	FCMToken     string `json:"fcm_token" binding:"required"`
-	Platform     string `json:"platform"`
-	Language     string `json:"language"`
-	Timezone     string `json:"timezone"`
-	ReminderHour *int   `json:"reminder_hour"`
+	FCMToken     string  `json:"fcm_token" binding:"required"`
+	Platform     string  `json:"platform"`
+	Language     string  `json:"language"`
+	Timezone     string  `json:"timezone"`
+	ReminderHour *int    `json:"reminder_hour"`
+	SoundStyle   *string `json:"sound_style"`
+	HideDetails  *bool   `json:"hide_details"`
 }
 
 type unregisterDeviceRequest struct {
@@ -52,6 +54,8 @@ func (h *DeviceHandler) Register(c *gin.Context) {
 		Language:     req.Language,
 		Timezone:     req.Timezone,
 		ReminderHour: req.ReminderHour,
+		SoundStyle:   req.SoundStyle,
+		HideDetails:  req.HideDetails,
 	})
 	if err != nil {
 		h.handleError(c, err)

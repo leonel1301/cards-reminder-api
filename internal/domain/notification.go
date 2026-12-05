@@ -5,6 +5,11 @@ type PushNotification struct {
 	Body     string
 	Sound    string
 	Category string
+	// InterruptionLevel is the APNs interruption-level ("time-sensitive" lets
+	// overdue/urgent reminders break through Focus). Empty means "active".
+	InterruptionLevel string
+	// ThreadID groups reminder pushes together in Notification Center.
+	ThreadID string
 	Data     map[string]string
 }
 

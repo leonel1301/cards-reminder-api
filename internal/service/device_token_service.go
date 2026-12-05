@@ -39,6 +39,10 @@ func (s *DeviceTokenService) Register(ctx context.Context, userID uuid.UUID, inp
 		hour := NormalizeReminderHour(input.ReminderHour)
 		input.ReminderHour = &hour
 	}
+	if input.SoundStyle != nil {
+		style := NormalizeSoundStyle(*input.SoundStyle)
+		input.SoundStyle = &style
+	}
 
 	return s.repo.Upsert(ctx, userID, input)
 }
@@ -67,4 +71,16 @@ func (s *DeviceTokenService) Unregister(ctx context.Context, userID uuid.UUID, f
 	}
 
 	return s.repo.DeleteByTokenAndUserID(ctx, userID, fcmToken)
+}
+
+// NormalizeSoundStyle maps unknown or empty values to the default Waloop style.
+func NormalizeSoundStyle(style string) string {
+	switch strings.ToLower(strings.TrimSpace(style)) {
+	case domain.SoundStyleSingle:
+		return domain.SoundStyleSingle
+	case domain.SoundStyleSystem:
+		return domain.SoundStyleSystem
+	default:
+		return domain.SoundStyleWaloop
+	}
 }

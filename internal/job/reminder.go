@@ -107,7 +107,10 @@ func (j *ReminderJob) Run(ctx context.Context) (*domain.ReminderJobResult, error
 
 		result.DevicesNotified++
 		for _, batch := range batches {
-			notification := i18n.BuildReminderNotification(batch.kind, batch.cards, device.Language)
+			notification := i18n.BuildReminderNotificationFor(batch.kind, batch.cards, device.Language, i18n.DeliveryOptions{
+				SoundStyle:  device.SoundStyle,
+				HideDetails: device.HideDetails,
+			})
 
 			if err := j.notificationSvc.SendToDeviceWithCleanup(ctx, device.FCMToken, notification); err != nil {
 				if errors.Is(err, service.ErrFCMTokenNotRegistered) {

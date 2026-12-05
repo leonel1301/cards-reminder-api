@@ -51,6 +51,35 @@ func CategoryForKind(kind ReminderKind) string {
 	}
 }
 
+// InterruptionLevelForKind makes overdue and urgent reminders time-sensitive so
+// they break through Focus modes. Requires the time-sensitive entitlement on iOS.
+func InterruptionLevelForKind(kind ReminderKind) string {
+	switch kind {
+	case ReminderKindOverdue, ReminderKindUrgent:
+		return InterruptionTimeSensitive
+	default:
+		return ""
+	}
+}
+
+const (
+	InterruptionTimeSensitive = "time-sensitive"
+	// ThreadReminders groups all reminder pushes in Notification Center.
+	ThreadReminders = "waloop_reminders"
+)
+
+// SoundFor picks the APNs sound for a reminder given the device's sound style.
+func SoundFor(kind ReminderKind, soundStyle string) string {
+	switch soundStyle {
+	case domain.SoundStyleSystem:
+		return "default"
+	case domain.SoundStyleSingle:
+		return SoundBrand
+	default:
+		return SoundForKind(kind)
+	}
+}
+
 func SoundForKind(kind ReminderKind) string {
 	switch kind {
 	case ReminderKindOverdue:
@@ -89,6 +118,9 @@ type reminderCopy struct {
 	optimalBodyN  string
 	dueToday      string
 	dueInDays     string
+	// detailsHidden replaces the body when the device hides card details on
+	// the lock screen.
+	detailsHidden string
 }
 
 var reminderCopyByLang = map[string]reminderCopy{
@@ -109,6 +141,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Great day to use: %s.",
 		dueToday:      "%s is due today.",
 		dueInDays:     "%s is due in %d day(s).",
+		detailsHidden: "Open Waloop to see the details.",
 	},
 	"es": {
 		overdueTitle1: "Pago vencido",
@@ -127,6 +160,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Buen día para usar: %s.",
 		dueToday:      "%s vence hoy.",
 		dueInDays:     "%s vence en %d día(s).",
+		detailsHidden: "Abre Waloop para ver los detalles.",
 	},
 	"fr": {
 		overdueTitle1: "Paiement en retard",
@@ -145,6 +179,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Bon jour pour utiliser : %s.",
 		dueToday:      "%s arrive à échéance aujourd'hui.",
 		dueInDays:     "%s arrive à échéance dans %d jour(s).",
+		detailsHidden: "Ouvre Waloop pour voir les détails.",
 	},
 	"de": {
 		overdueTitle1: "Überfällige Zahlung",
@@ -163,6 +198,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Guter Tag für: %s.",
 		dueToday:      "%s ist heute fällig.",
 		dueInDays:     "%s ist in %d Tag(en) fällig.",
+		detailsHidden: "Öffne Waloop, um die Details zu sehen.",
 	},
 	"it": {
 		overdueTitle1: "Pagamento in ritardo",
@@ -181,6 +217,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Ottimo giorno per usare: %s.",
 		dueToday:      "%s scade oggi.",
 		dueInDays:     "%s scade tra %d giorno/i.",
+		detailsHidden: "Apri Waloop per vedere i dettagli.",
 	},
 	"pl": {
 		overdueTitle1: "Zaległa płatność",
@@ -199,6 +236,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Świetny dzień na: %s.",
 		dueToday:      "%s jest wymagalna dzisiaj.",
 		dueInDays:     "%s jest wymagalna za %d dzień/dni.",
+		detailsHidden: "Otwórz Waloop, aby zobaczyć szczegóły.",
 	},
 	"pt": {
 		overdueTitle1: "Pagamento atrasado",
@@ -217,6 +255,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Ótimo dia para usar: %s.",
 		dueToday:      "%s vence hoje.",
 		dueInDays:     "%s vence em %d dia(s).",
+		detailsHidden: "Abra o Waloop para ver os detalhes.",
 	},
 	"ru": {
 		overdueTitle1: "Просроченный платёж",
@@ -235,6 +274,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Отличный день для: %s.",
 		dueToday:      "%s к оплате сегодня.",
 		dueInDays:     "%s к оплате через %d дн.",
+		detailsHidden: "Откройте Waloop, чтобы посмотреть подробности.",
 	},
 	"tr": {
 		overdueTitle1: "Gecikmiş ödeme",
@@ -253,6 +293,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Kullanmak için harika bir gün: %s.",
 		dueToday:      "%s bugün vadesi geliyor.",
 		dueInDays:     "%s %d gün içinde vadesi geliyor.",
+		detailsHidden: "Ayrıntıları görmek için Waloop'u aç.",
 	},
 	"uk": {
 		overdueTitle1: "Прострочений платіж",
@@ -271,6 +312,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "Чудовий день для: %s.",
 		dueToday:      "%s до сплати сьогодні.",
 		dueInDays:     "%s до сплати через %d дн.",
+		detailsHidden: "Відкрийте Waloop, щоб переглянути деталі.",
 	},
 	"zh": {
 		overdueTitle1: "逾期付款",
@@ -289,6 +331,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "很适合使用：%s。",
 		dueToday:      "%s 今天到期。",
 		dueInDays:     "%s 将在 %d 天后到期。",
+		detailsHidden: "打开 Waloop 查看详情。",
 	},
 	"ja": {
 		overdueTitle1: "延滞中の支払い",
@@ -307,6 +350,7 @@ var reminderCopyByLang = map[string]reminderCopy{
 		optimalBodyN:  "使うのに良い日: %s。",
 		dueToday:      "%s は本日期限です。",
 		dueInDays:     "%s は %d 日後が支払日です。",
+		detailsHidden: "詳細は Waloop で確認してください。",
 	},
 }
 
@@ -317,7 +361,19 @@ func copyFor(lang string) reminderCopy {
 	return reminderCopyByLang["es"]
 }
 
+// DeliveryOptions are the per-device preferences that shape a reminder push.
+type DeliveryOptions struct {
+	SoundStyle  string
+	HideDetails bool
+}
+
 func BuildReminderNotification(kind ReminderKind, cards []CardReminder, language string) domain.PushNotification {
+	return BuildReminderNotificationFor(kind, cards, language, DeliveryOptions{})
+}
+
+// BuildReminderNotificationFor builds a reminder honoring the device's sound
+// style and lock-screen privacy preference.
+func BuildReminderNotificationFor(kind ReminderKind, cards []CardReminder, language string, opts DeliveryOptions) domain.PushNotification {
 	lang := i18n.NormalizeLanguage(language)
 
 	var notification domain.PushNotification
@@ -333,8 +389,16 @@ func BuildReminderNotification(kind ReminderKind, cards []CardReminder, language
 	default:
 		notification = domain.PushNotification{Title: "Cards Reminder", Body: ""}
 	}
-	notification.Sound = SoundForKind(kind)
+	if opts.HideDetails {
+		// Keep the kind-level title ("Overdue payment") but drop card names,
+		// last four digits and family names from what the lock screen shows.
+		notification.Body = copyFor(lang).detailsHidden
+		delete(notification.Data, "owner_name")
+	}
+	notification.Sound = SoundFor(kind, opts.SoundStyle)
 	notification.Category = CategoryForKind(kind)
+	notification.InterruptionLevel = InterruptionLevelForKind(kind)
+	notification.ThreadID = ThreadReminders
 	return notification
 }
 

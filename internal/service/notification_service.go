@@ -115,6 +115,16 @@ func buildMessage(token string, notification domain.PushNotification) *messaging
 	if notification.Category != "" {
 		aps.Category = notification.Category
 	}
+	if notification.ThreadID != "" {
+		aps.ThreadID = notification.ThreadID
+	}
+	if notification.InterruptionLevel != "" {
+		// Firebase's Aps struct has no field for this yet; CustomData keys are
+		// merged into the aps dictionary.
+		aps.CustomData = map[string]interface{}{
+			"interruption-level": notification.InterruptionLevel,
+		}
+	}
 
 	return &messaging.Message{
 		Token: token,
