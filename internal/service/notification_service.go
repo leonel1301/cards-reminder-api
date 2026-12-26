@@ -58,7 +58,7 @@ func (s *NotificationService) SendToUser(ctx context.Context, userID uuid.UUID, 
 		}
 
 		result.FailureCount++
-		if sendResponse.Error != nil && messaging.IsRegistrationTokenNotRegistered(sendResponse.Error) {
+		if sendResponse.Error != nil && isDeadToken(sendResponse.Error) {
 			invalidToken := tokenRefs[i]
 			result.InvalidTokens = append(result.InvalidTokens, invalidToken)
 			_ = s.deviceRepo.DeleteByFCMToken(ctx, invalidToken)
@@ -84,13 +84,21 @@ func (s *NotificationService) SendToDeviceWithCleanup(ctx context.Context, fcmTo
 	message := buildMessage(fcmToken, notification)
 	_, err := s.messaging.Send(ctx, message)
 	if err != nil {
-		if messaging.IsRegistrationTokenNotRegistered(err) {
+		if isDeadToken(err) {
 			_ = s.deviceRepo.DeleteByFCMToken(ctx, fcmToken)
 			return ErrFCMTokenNotRegistered
 		}
 		return fmt.Errorf("send push notification: %w", err)
 	}
 	return nil
+}
+
+// isDeadToken reports errors after which a token will never work again:
+// the app was uninstalled or the token expired (UNREGISTERED), or it was
+// issued for another Firebase project, e.g. an old debug build
+// (SENDER_ID_MISMATCH). Retrying those every hour only hides real failures.
+func isDeadToken(err error) bool {
+	return messaging.IsUnregistered(err) || messaging.IsSenderIDMismatch(err)
 }
 
 func buildMessage(token string, notification domain.PushNotification) *messaging.Message {

@@ -8,4 +8,5 @@ type ReminderJobResult struct {
 	StaleTokensRemoved        int `json:"stale_tokens_removed"`
 	UsersSkipped              int `json:"users_skipped"`
 	DevicesSkippedOutsideHour int `json:"devices_skipped_outside_hour"`
+	UserErrors                int `json:"user_errors"`
 }

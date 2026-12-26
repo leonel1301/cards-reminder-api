@@ -85,7 +85,11 @@ func (j *ReminderJob) Run(ctx context.Context) (*domain.ReminderJobResult, error
 		if !ok {
 			dashboard, err = j.cardStatusSvc.GetDashboard(ctx, device.UserID, timezone, device.Language)
 			if err != nil {
-				return nil, err
+				// One account with bad data must not stop reminders for everyone
+				// after it in the list.
+				log.Printf("reminder dashboard failed user=%s device=%s: %v", device.UserID, device.ID, err)
+				result.UserErrors++
+				continue
 			}
 			dashboardCache[cacheKey] = dashboard
 		}
@@ -94,7 +98,9 @@ func (j *ReminderJob) Run(ctx context.Context) (*domain.ReminderJobResult, error
 		if !ok {
 			ownersByID, err = j.loadOwnersByID(ctx, device.UserID)
 			if err != nil {
-				return nil, err
+				log.Printf("reminder owners failed user=%s device=%s: %v", device.UserID, device.ID, err)
+				result.UserErrors++
+				continue
 			}
 			ownersCache[device.UserID] = ownersByID
 		}
@@ -116,7 +122,7 @@ func (j *ReminderJob) Run(ctx context.Context) (*domain.ReminderJobResult, error
 				if errors.Is(err, service.ErrFCMTokenNotRegistered) {
 					result.StaleTokensRemoved++
 					log.Printf("reminder skipped stale token user=%s device=%s kind=%s", device.UserID, device.ID, batch.kind)
-					continue
+					break // token is gone; the remaining batches would fail the same way
 				}
 				log.Printf("reminder send failed user=%s device=%s kind=%s: %v", device.UserID, device.ID, batch.kind, err)
 				result.SendFailures++
