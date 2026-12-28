@@ -48,3 +48,10 @@ func ComputePulseScoreForTest(stats domain.PulseStats, dashboard []domain.Dashbo
 	return computePulseScore(stats, dashboard)
 }
 
+func ValidateCreateInputForTest(input domain.CreateCardInput) error {
+	return validateCreateInput(input)
+}
+
+func ValidateUpdateInputForTest(input domain.UpdateCardInput) error {
+	return validateUpdateInput(input)
+}

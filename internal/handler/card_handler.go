@@ -28,6 +28,7 @@ type createCardRequest struct {
 	BillingCycleDay int        `json:"billing_cycle_day" binding:"required"`
 	PaymentDueDay   int        `json:"payment_due_day" binding:"required"`
 	ColorHex        *string    `json:"color_hex"`
+	Design          *string    `json:"design"`
 	Notes           *string    `json:"notes"`
 	OwnerID         *uuid.UUID `json:"owner_id"`
 }
@@ -39,6 +40,7 @@ type updateCardRequest struct {
 	BillingCycleDay *int       `json:"billing_cycle_day"`
 	PaymentDueDay   *int       `json:"payment_due_day"`
 	ColorHex        *string    `json:"color_hex"`
+	Design          *string    `json:"design"`
 	Notes           *string    `json:"notes"`
 	IsActive        *bool      `json:"is_active"`
 	OwnerID         *uuid.UUID `json:"owner_id"`
@@ -106,6 +108,7 @@ func (h *CardHandler) Create(c *gin.Context) {
 		BillingCycleDay: req.BillingCycleDay,
 		PaymentDueDay:   req.PaymentDueDay,
 		ColorHex:        req.ColorHex,
+		Design:          req.Design,
 		Notes:           req.Notes,
 		OwnerID:         req.OwnerID,
 	})
@@ -143,6 +146,7 @@ func (h *CardHandler) Update(c *gin.Context) {
 		BillingCycleDay: req.BillingCycleDay,
 		PaymentDueDay:   req.PaymentDueDay,
 		ColorHex:        req.ColorHex,
+		Design:          req.Design,
 		Notes:           req.Notes,
 		IsActive:        req.IsActive,
 		OwnerID:         req.OwnerID,

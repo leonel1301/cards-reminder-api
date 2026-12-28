@@ -22,7 +22,7 @@ func NewCardRepository(pool *pgxpool.Pool) *CardRepository {
 
 const cardSelectColumns = `
 	id, user_id, owner_id, name, last_four_digits, issuer, billing_cycle_day,
-	payment_due_day, color_hex, notes, is_active, created_at, updated_at
+	payment_due_day, color_hex, design, notes, is_active, created_at, updated_at
 `
 
 func (r *CardRepository) ListByUserID(ctx context.Context, userID uuid.UUID) ([]domain.Card, error) {
@@ -78,9 +78,9 @@ func (r *CardRepository) Create(ctx context.Context, userID uuid.UUID, input dom
 	query := `
 		INSERT INTO cards (
 			user_id, owner_id, name, last_four_digits, issuer,
-			billing_cycle_day, payment_due_day, color_hex, notes
+			billing_cycle_day, payment_due_day, color_hex, design, notes
 		)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		RETURNING ` + cardSelectColumns
 
 	row := r.pool.QueryRow(
@@ -94,6 +94,7 @@ func (r *CardRepository) Create(ctx context.Context, userID uuid.UUID, input dom
 		input.BillingCycleDay,
 		input.PaymentDueDay,
 		input.ColorHex,
+		input.Design,
 		input.Notes,
 	)
 
@@ -106,8 +107,8 @@ func (r *CardRepository) Create(ctx context.Context, userID uuid.UUID, input dom
 }
 
 func (r *CardRepository) Update(ctx context.Context, cardID, userID uuid.UUID, input domain.UpdateCardInput) (*domain.Card, error) {
-	setClauses := make([]string, 0, 9)
-	args := make([]any, 0, 11)
+	setClauses := make([]string, 0, 10)
+	args := make([]any, 0, 12)
 	argIndex := 1
 
 	addField := func(column string, value any) {
@@ -133,6 +134,9 @@ func (r *CardRepository) Update(ctx context.Context, cardID, userID uuid.UUID, i
 	}
 	if input.ColorHex != nil {
 		addField("color_hex", *input.ColorHex)
+	}
+	if input.Design != nil {
+		addField("design", *input.Design)
 	}
 	if input.Notes != nil {
 		addField("notes", *input.Notes)
@@ -197,6 +201,7 @@ func scanCard(row scannable) (domain.Card, error) {
 		&card.BillingCycleDay,
 		&card.PaymentDueDay,
 		&card.ColorHex,
+		&card.Design,
 		&card.Notes,
 		&card.IsActive,
 		&card.CreatedAt,

@@ -16,6 +16,7 @@ type Card struct {
 	BillingCycleDay int       `json:"billing_cycle_day"`
 	PaymentDueDay   int       `json:"payment_due_day"`
 	ColorHex        *string   `json:"color_hex"`
+	Design          *string   `json:"design"`
 	Notes           *string   `json:"notes"`
 	IsActive        bool      `json:"is_active"`
 	CreatedAt       time.Time `json:"created_at"`
@@ -29,6 +30,7 @@ type CreateCardInput struct {
 	BillingCycleDay int
 	PaymentDueDay   int
 	ColorHex        *string
+	Design          *string
 	Notes           *string
 	OwnerID         *uuid.UUID
 }
@@ -40,6 +42,7 @@ type UpdateCardInput struct {
 	BillingCycleDay *int
 	PaymentDueDay   *int
 	ColorHex        *string
+	Design          *string
 	Notes           *string
 	IsActive        *bool
 	OwnerID         *uuid.UUID
