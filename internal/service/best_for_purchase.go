@@ -207,9 +207,12 @@ func buildBestForPurchaseWhy(candidate purchaseCandidate, refDate time.Time, loc
 		}
 	}
 
-	if !candidate.Status.IsPaidThisCycle {
-		pendingDate := formatRecommendationDate(truncateToDateInLoc(candidate.Status.PaymentDueDate, loc), loc)
-		why += fmt.Sprintf(copy.pending, pendingDate)
+	// Once the previous cycle is paid, the status already points to the current
+	// cycle, which is the same payment a purchase today falls into. Only an
+	// earlier due date is a debt from the previous cycle.
+	pendingDue := truncateToDateInLoc(candidate.Status.PaymentDueDate, loc)
+	if !candidate.Status.IsPaidThisCycle && pendingDue.Before(candidate.NewPurchaseDue) {
+		why += fmt.Sprintf(copy.pending, formatRecommendationDate(pendingDue, loc))
 	}
 
 	return why

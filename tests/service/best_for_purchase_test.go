@@ -90,6 +90,32 @@ func TestBuildBestForPurchaseWhy_pendingDebtMentioned(t *testing.T) {
 	}
 }
 
+// Closing day 25, payment day 23, December cycle already paid: the only open
+// payment is the one a purchase today falls into, so it is not an old debt.
+func TestBuildBestForPurchaseWhy_previousCyclePaidHasNoPendingDebt(t *testing.T) {
+	loc := time.FixedZone("PET", -5*3600)
+	ref := time.Date(2026, 12, 28, 20, 0, 0, 0, loc)
+	candidate := buildTestPurchaseCandidate("BCP Oro", 25, 23, 30, ref, loc, true)
+	cycle := service.ComputeBillingCycle(ref, 25, 23, loc)
+	candidate.Status = service.BuildCardStatusInfo(ref, cycle, cycle.PaymentDue, 25, false, loc)
+
+	refDate := service.TruncateToDateInLoc(ref, loc)
+	why := service.BuildBestForPurchaseWhy(candidate, refDate, loc, "es")
+	if !containsAll(why, "vence el 23/02/2027") {
+		t.Fatalf("expected due date 23/02/2027, got: %s", why)
+	}
+	if contains(why, "pendiente") {
+		t.Fatalf("expected no pending debt mention, got: %s", why)
+	}
+
+	// December not paid yet: that debt is due on 23/01/2027 and must stay.
+	unpaid := buildTestPurchaseCandidate("BCP Oro", 25, 23, 30, ref, loc, false)
+	why = service.BuildBestForPurchaseWhy(unpaid, refDate, loc, "es")
+	if !containsAll(why, "pago pendiente el 23/01/2027 del ciclo anterior") {
+		t.Fatalf("expected pending debt on 23/01/2027, got: %s", why)
+	}
+}
+
 func buildTestPurchaseCandidate(
 	name string,
 	closingDay, paymentDay, salaryDay int,
